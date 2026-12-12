@@ -251,6 +251,61 @@ body.editingTouch #touchEditor{display:block}
 #rosterList li{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-top:1px solid rgba(255,255,255,.09)}
 #rosterList .plat{color:#8fa0b3;font-size:12px;white-space:nowrap}
 #rosterList .ctName{color:#5db0ff;font-weight:800}#rosterList .trName{color:#ffb62e;font-weight:800}
+/* toggle "Sem bots" do lobby online (host controla, sincroniza pra sala) */
+#noBotsRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border:1.5px solid rgba(245,166,35,.5);border-radius:9px;background:rgba(245,166,35,.07)}
+#noBotsRow .nbText{flex:1;min-width:0}
+#noBotsRow .nbText b{display:block;font-size:15px;color:#ffd27a}
+#noBotsRow .nbText small{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:#b9c9da}
+#noBotsRow .nbState{font-size:11px;font-weight:900;letter-spacing:1.4px;color:#ffd27a;white-space:nowrap}
+#noBotsRow .nbSwitch{flex:0 0 auto;width:54px;height:30px;border-radius:999px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.3);position:relative;transition:background .15s}
+#noBotsRow .nbSwitch i{position:absolute;top:2px;left:2px;width:23px;height:23px;border-radius:50%;background:#dbe5ef;transition:left .15s}
+#noBotsRow.on .nbSwitch{background:#f08c00;border-color:#ffb62e}
+#noBotsRow.on .nbSwitch i{left:26px;background:#fff7e8}
+#noBotsRow:disabled{cursor:default;opacity:.92}
+/* ---------- SELECT TEAM (estilo CS 1.6) ---------- */
+#teamSelect{position:fixed;inset:0;z-index:45;display:grid;place-items:center;padding:14px;background:rgba(4,4,2,.45)}
+.tsPanel{width:min(980px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;background:rgba(12,11,7,.9);border:1px solid rgba(255,176,0,.45);border-radius:14px;padding:20px 26px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));box-shadow:0 30px 80px rgba(0,0,0,.65);font-family:Verdana,Tahoma,"Segoe UI",sans-serif}
+.tsHead{display:flex;align-items:center;gap:16px}
+.tsHead svg{flex:0 0 auto;width:40px;height:52px;fill:#ffb000}
+.tsHead h2{margin:0;font-size:clamp(26px,4.6vw,38px);font-weight:700;letter-spacing:2px;color:#ffb000;text-transform:uppercase}
+.tsHead .tsRoom{margin-left:auto;text-align:right;font-size:12px;line-height:1.5;color:#c9a44e;letter-spacing:1px}
+.tsHead .tsRoom b{color:#ffd27a;font-size:15px;letter-spacing:3px}
+.tsDivider{height:2px;margin:14px 0 18px;background:linear-gradient(90deg,rgba(255,176,0,.85),rgba(255,176,0,.25) 70%,transparent)}
+.tsBody{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+.tsBtns{display:flex;flex-direction:column;gap:12px}
+.tsBtn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:13px 16px;text-align:left;border:1px solid rgba(255,176,0,.6);border-radius:3px;background:rgba(0,0,0,.4);color:#ffb000;font-family:inherit;font-size:15px;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+.tsBtn:hover:not(:disabled){background:rgba(255,176,0,.16)}
+.tsBtn .tsCount{margin-left:auto;font-size:12px;font-weight:700;color:#c9a44e;letter-spacing:1px}
+.tsBtn.sel{background:#ffb000;color:#1c1200;border-color:#ffd27a}
+.tsBtn.sel .tsCount{color:#5c3d00}
+.tsBtn:disabled{opacity:.38;cursor:default}
+.tsBtn.tsGap{margin-top:26px}
+.tsDesc{border:1px solid rgba(255,176,0,.4);background:rgba(0,0,0,.74);color:#ffb000;padding:15px 17px;font-size:14px;line-height:1.6;min-height:238px}
+.tsDesc b.tsMapName{display:block;margin-bottom:8px}
+.tsDesc p{margin:0 0 12px}
+.tsDesc .tsBotsLine{color:#ffd27a}
+.tsPlayers{margin-top:18px}
+.tsPlayers h3{margin:0 0 4px;font-size:12px;letter-spacing:2px;color:#c9a44e;text-transform:uppercase}
+.tsPlayer{display:flex;align-items:center;gap:10px;padding:7px 2px;border-top:1px solid rgba(255,176,0,.22);color:#efe3c2;font-size:14px}
+.tsPlayer .tsPlat{color:#9a8a63;font-size:12px}
+.tsChip{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:1.2px;padding:3px 9px;border:1px solid rgba(255,176,0,.55);color:#ffb000;white-space:nowrap}
+.tsChip.ct{border-color:rgba(125,184,255,.7);color:#7db8ff}
+.tsChip.wait{border-color:rgba(255,255,255,.25);color:#b9c4d0}
+.tsMsg{min-height:20px;margin-top:10px;font-size:13.5px;font-weight:700;color:#ffd27a}
+.tsFoot{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}
+#tsConfirm{flex:1;min-width:230px;padding:15px;border-radius:4px;background:linear-gradient(180deg,#ffb62e,#f08c00);color:#1a1206;font-family:inherit;font-size:16px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase}
+#tsConfirm:disabled{background:rgba(255,176,0,.18);color:#c9a44e;cursor:default}
+.tsGhost{padding:13px 16px;border:1px solid rgba(255,176,0,.55);border-radius:4px;color:#ffb000;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:rgba(0,0,0,.35)}
+.tsWait{flex:1;min-width:230px;font-size:14.5px;font-weight:700;color:#ffd27a;line-height:1.45}
+@media (max-width:700px){
+  #teamSelect{padding:8px;place-items:stretch}
+  .tsPanel{max-height:calc(100dvh - 16px);padding:16px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .tsBody{grid-template-columns:1fr;gap:14px}
+  .tsDesc{min-height:0;font-size:13px}
+  .tsBtn{min-height:56px;font-size:15px}
+  .tsBtn.tsGap{margin-top:14px}
+  .tsHead .tsRoom{display:none}
+}
 #netBox{position:absolute;left:10px;top:142px;font-size:11.5px;font-weight:800;color:#a9d2ff;background:rgba(8,11,16,.66);border:1px solid rgba(77,163,255,.4);padding:4px 8px;border-radius:6px}
 /* ---------- COMPRA: PC ---------- */
 #buyMenu .panel{border-color:rgba(245,166,35,.35)}
@@ -438,7 +493,7 @@ body.editingTouch #touchEditor{display:block}
 
     <div class="sectionLabel">Online · Crossplay (web + celular + PC)</div>
     <div class="onlineBox">
-      <p>Um jogador cria a sala e vira o <b>host</b>; os outros entram com o código — vale no navegador, no APK do celular e no EXE do PC, todos na mesma partida 5x5 (bots completam os times). A sala vive no Supabase: conexão direta entre os aparelhos quando dá, relay automático quando a rede barra. Precisa de internet; quem cria a sala comanda mapa, round e bomba.</p>
+      <p>Um jogador cria a sala e vira o <b>host</b>; os outros entram com o código — vale no navegador, no APK do celular e no EXE do PC. Ao iniciar, abre a tela <b>SELECT TEAM</b> pra cada um escolher TR, CT, Auto ou Espectador, e o primeiro round de compra só começa quando todos escolherem e o host confirmar. A sala vive no Supabase: conexão direta entre os aparelhos quando dá, relay automático quando a rede barra. Precisa de internet; quem cria a sala comanda mapa, round e bomba.</p>
       <input class="onlineInput" id="playerNameInput" type="text" maxlength="16" placeholder="Seu nome no jogo (ex.: Guilherme)" aria-label="Seu nome no jogo">
       <div class="onlineRow">
         <button class="btn primary" id="createRoomBtn">Criar sala</button>
@@ -446,6 +501,11 @@ body.editingTouch #touchEditor{display:block}
       </div>
       <input class="onlineInput" id="roomCodeInput" type="text" maxlength="6" placeholder="CÓDIGO DA SALA" aria-label="Código da sala" style="margin-top:8px">
       <div class="onlineRow"><button class="btn" id="joinRoomBtn">Entrar com código</button></div>
+      <button id="noBotsRow" class="hidden on" type="button" role="switch" aria-checked="true" aria-label="Sem bots: só jogadores reais na partida">
+        <span class="nbText"><b>Sem bots</b><small id="noBotsDesc">Ligado: só jogadores reais — os times não são completados por bots.</small></span>
+        <span class="nbState" id="noBotsState">LIGADO</span>
+        <span class="nbSwitch" aria-hidden="true"><i></i></span>
+      </button>
       <div id="onlineStatus">Offline: jogando contra bots. Crie uma sala ou entre com um código pra jogar com amigos.</div>
       <ul id="rosterList"></ul>
     </div>
@@ -489,6 +549,37 @@ body.editingTouch #touchEditor{display:block}
     <p class="footNote">No PC, ao jogar o jogo entra em tela cheia (F11 automático); o mouse fica livre no menu de compra e preso na mira durante o round — Esc/P pausa e solta pras configurações. O menu de compras é o arsenal completo do Valorant (20 armas, incluindo Bandit e Warden, com dano por distância, cadência, pente, recarga e penetração de cada uma) — dos itens originais só ficaram HE e fumaça, mais a flash-bang. A sensibilidade usa a mesma escala do Valorant (0,01 a 10) — é só copiar a sua. A mira também é editável nas configurações (cor, contorno, ponto, linhas internas/externas e erro de movimento/tiro), com código pra guardar o perfil. Partida até 8 rounds vencidos. Movimento e tiro no padrão Valorant: pare ou agache pra atirar preciso (counter-strafe para na hora), andando a mira abre muito, pulando ou logo depois de pousar quase não acerta, e tomar tiro freia você (tagging). Projeto de fã, sem afiliação com a Valve.</p>
   </div>
   <button id="startBtn">▶ Jogar partida</button>
+</div>
+
+<div id="teamSelect" class="hidden" role="dialog" aria-label="Escolha de time">
+  <div class="tsPanel">
+    <div class="tsHead">
+      <svg viewBox="0 0 40 52" aria-hidden="true"><circle cx="21" cy="6" r="4.6"/><path d="M19 11l-6 5 4 11-6 18 4.4 1.4L20 32l5 11 4.2-1.6-6-15-1-7 11-4-1.4-3.8-10 3.2z"/><path d="M12 19l24-8 1.2 3.4-23 8z"/></svg>
+      <h2>Select Team</h2>
+      <div class="tsRoom">SALA<br><b id="tsRoomCode">------</b></div>
+    </div>
+    <div class="tsDivider"></div>
+    <div class="tsBody">
+      <div class="tsBtns">
+        <button class="tsBtn" id="tsBtnTR" type="button">1&nbsp; Terrorist Forces<span class="tsCount" id="tsCountTR"></span></button>
+        <button class="tsBtn" id="tsBtnCT" type="button">2&nbsp; CT Forces<span class="tsCount" id="tsCountCT"></span></button>
+        <button class="tsBtn tsGap" id="tsBtnAuto" type="button">5&nbsp; Auto Assign</button>
+        <button class="tsBtn" id="tsBtnSpec" type="button">6&nbsp; Spectate</button>
+      </div>
+      <div class="tsDesc" id="tsDesc"></div>
+    </div>
+    <div class="tsPlayers">
+      <h3>Jogadores na sala</h3>
+      <div id="tsPlayerList"></div>
+    </div>
+    <div class="tsMsg" id="tsMsg"></div>
+    <div class="tsFoot">
+      <button id="tsConfirm" type="button">Começar partida</button>
+      <div class="tsWait hidden" id="tsWait"></div>
+      <button class="tsGhost hidden" id="tsCancel" type="button">Voltar ao lobby</button>
+      <button class="tsGhost hidden" id="tsLeave" type="button">Sair da sala</button>
+    </div>
+  </div>
 </div>
 
 <div id="buyMenu" class="overlay hidden">
@@ -940,6 +1031,8 @@ var G={
   clock:ROUND_TIME,freeze:0,endTimer:0,bomb:null,playerTeam:"CT",
   bots:[],grenades:[],smokes:[],tracers:[],puffs:[],
   spectate:null, /* bot aliado assistido em 1ª pessoa quando o jogador morre */
+  meSpectator:false, /* escolheu SPECTATE na tela de times: só assiste */
+  roundTeamSizes:{CT:0,TR:0}, /* quantos cada time tinha no começo do round */
   time:0,shake:0,hadLock:false,buyOpen:false,scoreOpen:false,wantImmersive:false
 };
 var P={ /* jogador */
@@ -1944,45 +2037,58 @@ function applyEnemyOutline(){
    jogadores humanos entram como entidades em G.bots (isHuman) e a
    IA completa os times até 5 de cada lado — assim dano, HUD,
    radar, placar e espectador funcionam igual nas 3 plataformas. */
+function createEntity(spec,team){
+  var group=makeBotMesh(team);
+  scene.add(group);
+  var bot={
+    id:spec.id,name:spec.name,team:team,group:group,pos:new THREE.Vector3(),yaw:0,pitch:0,hp:100,armor:0,
+    alive:true,kills:0,deaths:0,money:800,
+    isHuman:!!spec.isHuman,platform:spec.platform||"Bot",pending:!!spec.pending,
+    netInput:null,netTarget:null,netJump:false,lastShotNet:-9,vy:0,velX:0,velZ:0,onGround:true,spray:0,
+    /* equipamento de verdade, igual ao do jogador: é o que o HUD
+       mostra assistindo e o que o Espaço herda ao assumir o bot */
+    primary:null,secondary:"classic",
+    weapon:"classic",ammo:{},reloading:0,kit:false,absorbed:false,blindT:0,
+    path:[],pathI:0,target:null,role:"mid",state:"move",seeTimer:0,shootCd:rand(0.2,0.8),
+    burst:0,burstLen:5,strafeDir:1,strafeT:0,walkPhase:rand(0,6),speed:4.6,hasBomb:false,
+    channel:0,holdYaw:0,peekT:rand(2,5),deadT:0,lastSeen:null,searchT:0,alertT:0,
+    skill:rand(0.85,1.15),lane:rand(-1.1,1.1),thinkT:rand(0,0.45),shareT:0,
+    crouch:0,wantCrouch:false,crouchPref:Math.random()<0.4,movingNow:false,
+    utilHE:0,utilSmoke:0,utilFlash:0,utilCd:rand(4,9),holdAngle:rand(0,6.28),waitT:0,
+    lastX:0,lastZ:0,stuckT:0
+  };
+  group.traverse(function(o){o.userData.bot=bot});
+  return bot;
+}
 function spawnBots(){
   G.bots.forEach(function(b){scene.remove(b.group)});
   G.bots=[];
+  var me=isOnline()?myRosterEntry():null;
+  var mePlaying=!me||!me.spectator;
   ["CT","TR"].forEach(function(team){
-    var need=5-(team===G.playerTeam?1:0);
     var specs=[];
-    if(typeof NET!=="undefined"&&NET.mode!=="offline"){
+    if(isOnline()){
       NET.roster.forEach(function(r){
-        if(r.team===team&&r.id!==NET.myId)specs.push({id:r.id,name:r.name,isHuman:true,platform:r.platform,pending:!!r.pending});
+        if(r.team===team&&!r.spectator&&r.id!==NET.myId)
+          specs.push({id:r.id,name:r.name,isHuman:true,platform:r.platform,pending:!!r.pending});
       });
+      /* "Sem bots" ligado: ninguém completa o time, só jogadores
+         reais. Desligado: a IA completa até 5 de cada lado. */
+      if(!NET.noBots){
+        var need=5-((mePlaying&&G.playerTeam===team)?1:0);
+        var ai=0;
+        while(specs.length<need){
+          specs.push({id:"ai-"+team+"-"+ai,name:BOT_NAMES[team][ai%BOT_NAMES[team].length],isHuman:false,platform:"Bot"});
+          ai++;
+        }
+      }
+      specs=specs.slice(0,5);
+    }else{
+      var needOff=5-(team===G.playerTeam?1:0);
+      for(var ai2=0;ai2<needOff;ai2++)
+        specs.push({id:"ai-"+team+"-"+ai2,name:BOT_NAMES[team][ai2%BOT_NAMES[team].length],isHuman:false,platform:"Bot"});
     }
-    var ai=0;
-    while(specs.length<need){
-      specs.push({id:"ai-"+team+"-"+ai,name:BOT_NAMES[team][ai%BOT_NAMES[team].length],isHuman:false,platform:"Bot"});
-      ai++;
-    }
-    specs.slice(0,need).forEach(function(spec){
-      var group=makeBotMesh(team);
-      scene.add(group);
-      var bot={
-        id:spec.id,name:spec.name,team:team,group:group,pos:new THREE.Vector3(),yaw:0,pitch:0,hp:100,armor:0,
-        alive:true,kills:0,deaths:0,money:800,
-        isHuman:!!spec.isHuman,platform:spec.platform||"Bot",pending:!!spec.pending,
-        netInput:null,netTarget:null,netJump:false,lastShotNet:-9,vy:0,velX:0,velZ:0,onGround:true,spray:0,
-        /* equipamento de verdade, igual ao do jogador: é o que o HUD
-           mostra assistindo e o que o Espaço herda ao assumir o bot */
-        primary:null,secondary:"classic",
-        weapon:"classic",ammo:{},reloading:0,kit:false,absorbed:false,blindT:0,
-        path:[],pathI:0,target:null,role:"mid",state:"move",seeTimer:0,shootCd:rand(0.2,0.8),
-        burst:0,burstLen:5,strafeDir:1,strafeT:0,walkPhase:rand(0,6),speed:4.6,hasBomb:false,
-        channel:0,holdYaw:0,peekT:rand(2,5),deadT:0,lastSeen:null,searchT:0,alertT:0,
-        skill:rand(0.85,1.15),lane:rand(-1.1,1.1),thinkT:rand(0,0.45),shareT:0,
-        crouch:0,wantCrouch:false,crouchPref:Math.random()<0.4,movingNow:false,
-        utilHE:0,utilSmoke:0,utilFlash:0,utilCd:rand(4,9),holdAngle:rand(0,6.28),waitT:0,
-        lastX:0,lastZ:0,stuckT:0
-      };
-      group.traverse(function(o){o.userData.bot=bot});
-      G.bots.push(bot);
-    });
+    specs.forEach(function(spec){G.bots.push(createEntity(spec,team))});
   });
   applyEnemyOutline();
 }
@@ -1994,7 +2100,7 @@ function teamAlive(team){
 function assignRoles(){
   /* 2 A, 2 B, 1 meio por time (jogador ocupa um slot do seu time) */
   var slots={CT:["A","A","B","B","mid"],TR:["A","A","B","B","mid"]};
-  if(G.playerTeam==="CT")slots.CT.shift();else slots.TR.shift();
+  if(!G.meSpectator){if(G.playerTeam==="CT")slots.CT.shift();else slots.TR.shift()}
   ["CT","TR"].forEach(function(team){
     var i=0;
     G.bots.forEach(function(b){
@@ -2240,11 +2346,11 @@ function ensureSpectate(){
     if(G.spectate){G.spectate=null;syncSpectateVisuals()}
     return false;
   }
-  if(viewedBot()&&G.spectate.team===G.playerTeam){syncSpectateVisuals();return false}
+  if(viewedBot()&&(G.meSpectator||G.spectate.team===G.playerTeam)){syncSpectateVisuals();return false}
   var ref=G.spectate?G.spectate.pos:P.pos;
   var best=null,bd=1e9;
   G.bots.forEach(function(b){
-    if(!b.alive||b.absorbed||b.team!==G.playerTeam)return;
+    if(!b.alive||b.absorbed||(!G.meSpectator&&b.team!==G.playerTeam))return;
     var d=ref?dist2d(b.pos.x,b.pos.z,ref.x,ref.z):0;
     if(d<bd){bd=d;best=b}
   });
@@ -2255,7 +2361,7 @@ function ensureSpectate(){
 }
 function cycleSpectate(dir){
   if(P.alive||G.mode!=="live")return;
-  var allies=G.bots.filter(function(b){return b.alive&&!b.absorbed&&b.team===G.playerTeam});
+  var allies=G.bots.filter(function(b){return b.alive&&!b.absorbed&&(G.meSpectator||b.team===G.playerTeam)});
   if(allies.length<2)return;
   var i=allies.indexOf(G.spectate);
   G.spectate=allies[(i+(dir||1)+allies.length)%allies.length];
@@ -3197,7 +3303,17 @@ function botChannel(bot,dt){
 function startMatch(){
   initAudio();
   var meEntry=isOnline()?myRosterEntry():null;
-  G.playerTeam=meEntry?meEntry.team:CFG.team;
+  G.meSpectator=!!(meEntry&&meEntry.spectator);
+  if(G.meSpectator){
+    /* espectador assiste o time com mais jogadores (pode trocar
+       de assistido clicando, inclusive pro outro time) */
+    var specCounts={CT:0,TR:0};
+    NET.roster.forEach(function(r){
+      if(!r.spectator&&(r.team==="CT"||r.team==="TR"))specCounts[r.team]++;
+    });
+    G.playerTeam=specCounts.TR>specCounts.CT?"TR":"CT";
+  }else G.playerTeam=meEntry?meEntry.team:CFG.team;
+  closeTeamSelect();
   G.matchTime=0;autoQualChecked=false;
   G.score={CT:0,TR:0};G.round=0;
   P.money=800;P.kills=0;P.deaths=0;P.weapons.primary=null;P.he=0;P.smoke=0;P.flash=0;P.flashT=0;P.kit=false;P.armor=0;
@@ -3243,6 +3359,7 @@ function startRound(){
   });
   P.hasBomb=false;
   if(!isOnline())P.hasBomb=(G.playerTeam==="TR");
+  if(G.meSpectator){P.alive=false;P.hasBomb=false}
   /* bots */
   var counters={CT:0,TR:0};
   var carrierGiven=false;
@@ -3255,7 +3372,7 @@ function startRound(){
        sorteia entre os TR humanos e bots */
     if(isOnline()){
       var carriers=G.bots.filter(function(b){return b.team==="TR"});
-      if(G.playerTeam==="TR")carriers.push("player");
+      if(G.playerTeam==="TR"&&!G.meSpectator)carriers.push("player");
       var pick=carriers[(Math.random()*carriers.length)|0];
       if(pick==="player")P.hasBomb=true;
       else if(pick){pick.hasBomb=true;carrierGiven=true}
@@ -3265,19 +3382,28 @@ function startRound(){
       if(tr){tr.hasBomb=true;carrierGiven=true}
     }
   }
+  /* quantos cada time tinha ao começar: round sem ninguém de um
+     lado (ex.: só um jogador, sem bots) não termina sozinho */
+  G.roundTeamSizes={
+    CT:G.bots.filter(function(b){return b.team==="CT"}).length+((G.playerTeam==="CT"&&!G.meSpectator)?1:0),
+    TR:G.bots.filter(function(b){return b.team==="TR"}).length+((G.playerTeam==="TR"&&!G.meSpectator)?1:0)
+  };
   showViewModel(currentWeaponId());
-  viewModel.visible=true;
+  viewModel.visible=!G.meSpectator;
   $("scope").classList.add("hidden");setFov(78);
   showCenter(G.map.name+" — Round "+G.round,
-    G.playerTeam==="CT"?"Defenda os bombs A e B.":"Plante a bomba no A ou no B (segure E).",4);
+    G.meSpectator?"Você está de espectador — clique pra trocar quem está assistindo.":
+    (G.playerTeam==="CT"?"Defenda os bombs A e B.":"Plante a bomba no A ou no B (segure E)."),4);
+  if(G.meSpectator)ensureSpectate();
   updateHUD();
   applyEnemyOutline();
   /* rodada de compra: o menu abre sozinho no freeze e fecha sozinho no VALENDO */
-  openBuy();
+  if(!G.meSpectator)openBuy();
   if(isHost())netSendSnapshot();
 }
 function checkRoundEnd(){
   if(G.mode!=="live")return;
+  if(!G.roundTeamSizes.CT||!G.roundTeamSizes.TR)return;
   var ct=teamAlive("CT"),tr=teamAlive("TR");
   if(tr===0&&!(G.bomb&&G.bomb.planted))endRound("CT","Time TR eliminado!");
   else if(ct===0)endRound("TR","Time CT eliminado!");
@@ -3314,10 +3440,14 @@ function endRound(winner,reason){
   }
 }
 function quitToMenu(keepRoom){
+  NET.selecting=false;NET.myPickChoice=null;
+  closeTeamSelect();
   if(isHost()&&NET.started){
     NET.started=false;
+    NET.roster.forEach(function(r){r.pick=null;r.spectator=false;r.auto=false;r.pending=false});
     netBroadcast({t:"lobby"});
-    netStatus('Sala <b>'+NET.code+'</b> no lobby. Ajuste mapa/time e aperte <b>Iniciar online</b> pra jogar de novo.');
+    broadcastRoster();
+    netStatus('Sala <b>'+NET.code+'</b> no lobby. Ajuste mapa e o botão Sem bots, e aperte <b>Iniciar online</b> pra abrir a escolha de times de novo.');
   }
   if(isGuest()&&keepRoom){
     NET.started=false;NET.readySent=false;
@@ -3736,7 +3866,7 @@ function showScoreboard(final){
     html+='<div class="teamHead '+team.toLowerCase()+'">'+(team==="CT"?"CONTRA-TERRORISTAS":"TERRORISTAS")+" — "+G.score[team]+"</div>";
     html+='<table class="score"><tr><th>Jogador</th><th>K</th><th>D</th><th>Créditos</th><th></th></tr>';
     var rows=[];
-    if(G.playerTeam===team)rows.push({name:isOnline()?("Você ("+NET.name+") · "+platformLabel()):"Você",k:P.kills,d:P.deaths,money:P.money,alive:P.alive,me:true});
+    if(G.playerTeam===team&&!G.meSpectator)rows.push({name:isOnline()?("Você ("+NET.name+") · "+platformLabel()):"Você",k:P.kills,d:P.deaths,money:P.money,alive:P.alive,me:true});
     G.bots.filter(function(b){return b.team===team}).forEach(function(b){
       rows.push({name:b.name+(b.isHuman?" · "+b.platform:""),k:b.kills,d:b.deaths,money:b.money,alive:b.alive,absorbed:b.absorbed});
     });
@@ -3746,6 +3876,11 @@ function showScoreboard(final){
     });
     html+="</table>";
   });
+  if(isOnline()){
+    var specs=NET.roster.filter(function(r){return r.spectator});
+    if(specs.length)html+='<div class="teamHead" style="color:#b9c4d0">ESPECTADORES</div><div style="padding:4px 8px;color:#c8d3df">'+
+      specs.map(function(r){return escapeHtml(r.name)+(r.id===NET.myId?" (você)":"")}).join(" · ")+"</div>";
+  }
   $("scoreBody").innerHTML=html;
   $("scoreMenu").classList.remove("hidden");
   if(final){clearRelock();exitPointerLock()} /* fim da partida: mouse livre pro placar */
@@ -4047,6 +4182,14 @@ document.addEventListener("keydown",function(e){
   /* Na partida a tela cheia é automática e só sai segurando Esc:
      o F11 não derruba o jogo no meio do round. */
   if(k==="f11"&&G.mode!=="menu"){e.preventDefault();return}
+  /* SELECT TEAM: 1 TR · 2 CT · 5 Auto · 6 Espectador */
+  if(typeof NET!=="undefined"&&NET.selecting){
+    if(k==="1")choosePick("TR");
+    else if(k==="2")choosePick("CT");
+    else if(k==="5")choosePick("AUTO");
+    else if(k==="6")choosePick("SPEC");
+    return;
+  }
   /* Esc ou P: pausa a partida offline, abre as configurações e solta
      o mouse; apertar de novo continua e prende o mouse. Com a trava
      de teclado o Esc chega aqui; sem ela, quem pausa é o
@@ -4076,6 +4219,8 @@ document.addEventListener("keydown",function(e){
      de jogo não agem enquanto você está morto. */
   if(!P.alive){
     if(k===" "){e.preventDefault();if(!e.repeat)takeOverSpectated()}
+    /* host espectador: Enter encerra a compra e começa o round */
+    if(k==="enter"&&G.meSpectator&&G.mode==="freeze")startRoundNow();
     return;
   }
   if(k==="b"){toggleBuy();return}
@@ -4676,10 +4821,12 @@ var SUPABASE_KEY="sb_publishable_dBLl97D2uWE8NkxFEpK5JA_PtjzIz-L";
    internet funcionando — o diagnóstico usa isso pra não culpar o
    código da sala nem a conexão do aparelho */
 var NET_EMBEDDED=(function(){try{return window.self!==window.top}catch(e){return true}})();
-var NET_VERSION="online-2";
+var NET_VERSION="online-3";
 var NET={mode:"offline",ws:null,wsReady:false,wsGen:0,wsRef:0,topic:"",
   clientId:"",hostClientId:"",hostPeer:null,conns:{},peersByClient:{},
   roster:[],myId:"player",code:"",name:"Jogador",started:false,
+  noBots:true, /* toggle "Sem bots" do lobby: ligado = só jogadores reais */
+  selecting:false,myPickChoice:null, /* tela SELECT TEAM aberta / minha escolha */
   readySent:false,readyIds:{},inputT:0,snapT:0,pingT:0,ping:null,
   guestActive:true,lastSnap:null,statusHtml:"",joinTimer:null,
   helloTimer:null,heartbeatTimer:null,reconnectTimer:null,
@@ -4720,7 +4867,7 @@ function renderRoster(){
     var li=document.createElement("li");
     li.innerHTML='<span class="'+(r.team==="CT"?"ctName":"trName")+'">'+escapeHtml(r.name)+
       (r.id===NET.myId?" (você)":"")+(r.isHost?" · host":"")+(r.pending?" · entra no próximo round":"")+
-      " · "+r.team+'</span><span class="plat">'+escapeHtml(r.platform)+"</span>";
+      (r.spectator?" · espectador":" · "+r.team)+'</span><span class="plat">'+escapeHtml(r.platform)+"</span>";
     ul.appendChild(li);
   });
 }
@@ -4743,6 +4890,19 @@ function updateOnlineUI(){
   $("joinRoomBtn").classList.toggle("hidden",inRoom);
   $("roomCodeInput").classList.toggle("hidden",inRoom);
   $("leaveRoomBtn").classList.toggle("hidden",!inRoom);
+  var nb=$("noBotsRow");
+  if(nb){
+    var showNb=isHost()||isGuest();
+    nb.classList.toggle("hidden",!showNb);
+    nb.classList.toggle("on",!!NET.noBots);
+    nb.setAttribute("aria-checked",NET.noBots?"true":"false");
+    /* só o host muda, e só no lobby (vale pra partida que vai começar) */
+    nb.disabled=!isHost()||NET.started||NET.selecting;
+    $("noBotsState").textContent=NET.noBots?"LIGADO":"DESLIGADO";
+    $("noBotsDesc").textContent=NET.noBots
+      ?"Ligado: só jogadores reais — os times não são completados por bots."+(isGuest()?" (o host controla)":"")
+      :"Desligado: bots completam os times até 5x5."+(isGuest()?" (o host controla)":"");
+  }
   var start=$("startBtn");
   if(isHost())start.textContent="▶ Iniciar online (host)";
   else if(isGuest())start.textContent="Aguardando o host iniciar…";
@@ -5082,13 +5242,16 @@ function onPresenceDiff(joins,leaves){
 function hostLobbyStatus(){
   netStatus('Sala criada! Código: <span class="code">'+NET.code+"</span> · Conectado ("+routeLabel()+")<br>"+
     NET.roster.length+" jogador(es) na sala. Passe o código pros amigos entrarem pelo navegador, celular ou PC. "+
-    "Você escolhe mapa/time/dificuldade e aperta <b>Iniciar online</b> quando estiver pronto.");
+    (NET.noBots?"<b>Sem bots</b> ligado: só jogadores reais. ":"Bots completam os times até 5x5. ")+
+    "Aperte <b>Iniciar online</b> pra abrir a escolha de times (SELECT TEAM) — o round de compra só começa quando todos escolherem e você confirmar.");
 }
 function becomeHost(){
   clearTimeout(NET.joinTimer);
   NET.mode="host";NET.myId="host";NET.pendingRole="";
-  NET.started=false;NET.readyIds={};NET.nextId=2;
-  NET.roster=[{id:"host",name:NET.name,team:CFG.team,platform:platformLabel(),isHost:true,pending:false}];
+  NET.started=false;NET.selecting=false;NET.myPickChoice=null;
+  NET.noBots=true; /* por padrão a sala nasce sem bots */
+  NET.readyIds={};NET.nextId=2;
+  NET.roster=[{id:"host",name:NET.name,team:CFG.team,platform:platformLabel(),isHost:true,pending:false,pick:null,spectator:false}];
   trackPresence();
   hostLobbyStatus();
   updateOnlineUI();tone(1040,0.12,0.16,"sine");
@@ -5096,6 +5259,7 @@ function becomeHost(){
 function resetNetSession(){
   NET.conns={};NET.peersByClient={};NET.roster=[];NET.myId="player";
   NET.hostClientId="";NET.hostPeer=null;NET.started=false;
+  NET.selecting=false;NET.myPickChoice=null;NET.noBots=true;
   NET.readySent=false;NET.readyIds={};NET.ping=null;NET.lastSnap=null;
   NET.guestActive=true;NET.seq=0;NET.seen={};NET.presence={};
   NET.helloSent=false;NET.reconnectTries=0;NET.queue=[];NET.leaving=false;
@@ -5207,6 +5371,8 @@ function leaveRoom(silent){
   }
   NET.mode="offline";NET.ws=null;NET.wsReady=false;NET.pendingRole="";
   resetNetSession();
+  closeTeamSelect();
+  if(G.mode==="menu"){$("menu").classList.remove("hidden");$("hud").classList.add("hidden")}
   NET.leaving=false;
   if(!silent)netStatus("Você saiu da sala. Offline: jogando contra bots.");
   updateOnlineUI();
@@ -5275,7 +5441,7 @@ function broadcastRoster(){
 }
 function broadcastLobbySettings(){
   if(!isHost())return;
-  netBroadcast({t:"settings",map:CFG.map,diff:CFG.diff});
+  netBroadcast({t:"settings",map:CFG.map,diff:CFG.diff,noBots:NET.noBots});
 }
 function dedupe(from,seq){
   if(seq==null)return false;
@@ -5444,7 +5610,7 @@ function onSignal(sig){
 /* ---- host: entrada, saída e dados dos convidados ---- */
 function assignTeam(pref){
   var counts={CT:0,TR:0};
-  NET.roster.forEach(function(r){counts[r.team]++});
+  NET.roster.forEach(function(r){if(!r.spectator&&(r.team==="CT"||r.team==="TR"))counts[r.team]++});
   if(counts[pref]<5)return pref;
   var other=pref==="CT"?"TR":"CT";
   if(counts[other]<5)return other;
@@ -5466,21 +5632,33 @@ function hostOnHello(clientId,msg){
       netSendSnapshot();
     }else{
       netSendTo(existing.gameId,{t:"welcome",myId:existing.gameId,
-        roster:NET.roster,map:CFG.map,diff:CFG.diff,
-        started:NET.started,code:NET.code});
-      if(NET.started&&G.mode!=="menu"){
+        roster:NET.roster,map:CFG.map,diff:CFG.diff,noBots:NET.noBots,
+        started:NET.started,selecting:NET.selecting,code:NET.code});
+      if(NET.selecting)netSendTo(existing.gameId,teamSelectMsg());
+      else if(NET.started&&G.mode!=="menu"){
         netSendTo(existing.gameId,{t:"start",map:G.mapId||CFG.map,
-          diff:CFG.diff,roster:NET.roster});
+          diff:CFG.diff,noBots:NET.noBots,roster:NET.roster});
         netSendSnapshot();
       }
     }
     if(!existing.dc||existing.dc.readyState!=="open")startWebRTC(existing);
     return;
   }
-  var team=assignTeam(msg.team==="TR"?"TR":"CT");
-  if(!team){
-    sendRawToClient(clientId,{t:"errorMsg",text:"Sala cheia (10 jogadores). Peça pro host avisar quando abrir vaga."});
-    return;
+  var team;
+  if(NET.selecting){
+    /* entrou durante a escolha de times: entra na lista sem
+       escolha e o host só começa depois que ele escolher */
+    if(NET.roster.length>=10){
+      sendRawToClient(clientId,{t:"errorMsg",text:"Sala cheia (10 jogadores). Peça pro host avisar quando abrir vaga."});
+      return;
+    }
+    team=msg.team==="TR"?"TR":"CT";
+  }else{
+    team=assignTeam(msg.team==="TR"?"TR":"CT");
+    if(!team){
+      sendRawToClient(clientId,{t:"errorMsg",text:"Sala cheia (10 jogadores). Peça pro host avisar quando abrir vaga."});
+      return;
+    }
   }
   var id="p"+(NET.nextId++);
   var peer={gameId:id,clientId:clientId,dc:null,pc:null,iceQueue:[],
@@ -5490,19 +5668,28 @@ function hostOnHello(clientId,msg){
   var name=cleanName(msg.name),base=name,suffix=2;
   while(NET.roster.some(function(r){return r.name===name}))name=base+" "+(suffix++);
   var pending=!!(NET.started&&G.mode!=="menu"&&G.mode!=="matchEnd");
-  NET.roster.push({id:id,name:name,team:team,platform:String(msg.platform||"Web").slice(0,12),isHost:false,pending:pending});
+  NET.roster.push({id:id,name:name,team:team,platform:String(msg.platform||"Web").slice(0,12),isHost:false,pending:pending,pick:null,spectator:false});
   if(pending){
     /* entrou no meio: um bot do time dele vira o personagem dele,
-       controlado pela IA até o próximo round começar */
+       controlado pela IA até o próximo round começar. Sem bots
+       (ou sem bot livre), cria a entidade dele já pendente: ele
+       assiste este round e joga a partir do próximo. */
     var bot=null;
     G.bots.forEach(function(b){if(!bot&&!b.isHuman&&b.team===team)bot=b});
     if(bot){bot.id=id;bot.name=name;bot.isHuman=true;bot.platform=String(msg.platform||"Web").slice(0,12);bot.pending=true;bot.netInput=null}
+    else{
+      var ent=createEntity({id:id,name:name,isHuman:true,platform:String(msg.platform||"Web").slice(0,12),pending:true},team);
+      ent.alive=false;ent.group.visible=false;
+      G.bots.push(ent);
+    }
   }
-  netSendTo(id,{t:"welcome",myId:id,roster:NET.roster,map:CFG.map,diff:CFG.diff,started:NET.started,code:NET.code});
+  netSendTo(id,{t:"welcome",myId:id,roster:NET.roster,map:CFG.map,diff:CFG.diff,noBots:NET.noBots,started:NET.started,selecting:NET.selecting,code:NET.code});
   broadcastRoster();
-  showCenter(name+" entrou na sala",team+" · "+String(msg.platform||"Web"),2);
-  if(NET.started&&G.mode!=="menu"){
-    netSendTo(id,{t:"start",map:G.mapId||CFG.map,diff:CFG.diff,roster:NET.roster});
+  if(NET.selecting){renderTeamSelect();broadcastSelectState()}
+  else showCenter(name+" entrou na sala",team+" · "+String(msg.platform||"Web"),2);
+  if(NET.selecting)netSendTo(id,teamSelectMsg());
+  else if(NET.started&&G.mode!=="menu"){
+    netSendTo(id,{t:"start",map:G.mapId||CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster});
     netSendSnapshot();
   }
   setTimeout(function(){
@@ -5518,17 +5705,25 @@ function hostOnDisconnect(peer){
   var entry=null;
   NET.roster=NET.roster.filter(function(r){if(r.id===id){entry=r;return false}return true});
   if(NET.started&&G.mode!=="menu"){
-    /* quem caiu vira bot na hora: a partida continua 5x5 */
     var bot=null;
     G.bots.forEach(function(b){if(b.id===id)bot=b});
-    if(bot){
+    if(bot&&NET.noBots){
+      /* sem bots: quem caiu sai da partida, ninguém assume o lugar */
+      scene.remove(bot.group);
+      G.bots=G.bots.filter(function(b){return b!==bot});
+      if(G.spectate===bot)G.spectate=null;
+      if(entry)showCenter(entry.name+" saiu","Sem bots: o time segue com um a menos.",2.4);
+      checkRoundEnd();
+    }else if(bot){
+      /* com bots: quem caiu vira bot na hora e a partida segue 5x5 */
       bot.isHuman=false;bot.pending=false;bot.netInput=null;
       bot.id="ai-"+bot.team+"-dc"+((Math.random()*9999)|0);
       if(bot.name.indexOf("(bot)")<0)bot.name=bot.name+" (bot)";
+      if(entry)showCenter(entry.name+" saiu","Um bot assumiu o lugar dele.",2.4);
     }
-    if(entry)showCenter(entry.name+" saiu","Um bot assumiu o lugar dele.",2.4);
   }
   broadcastRoster();
+  if(NET.selecting){renderTeamSelect();broadcastSelectState()}
   netSendSnapshot();
 }
 function hostOnData(peer,msg){
@@ -5537,12 +5732,17 @@ function hostOnData(peer,msg){
   var bot=null;
   G.bots.forEach(function(b){if(b.id===peer.gameId)bot=b});
   if(msg.t==="ping"){netSendTo(peer.gameId,{t:"pong",at:msg.at});return}
-  if(msg.t==="team"&&!NET.started){
+  if(msg.t==="pick"&&NET.selecting){
+    if(!applyPick(peer.gameId,msg.choice))
+      netSendTo(peer.gameId,{t:"pickDenied",text:"Esse time já tem 5 jogadores. Escolha o outro, Auto ou Espectador."});
+    return;
+  }
+  if(msg.t==="team"&&!NET.started&&!NET.selecting){
     var entry=null;
     NET.roster.forEach(function(r){if(r.id===peer.gameId)entry=r});
     if(entry&&(msg.team==="CT"||msg.team==="TR")){
       var counts={CT:0,TR:0};
-      NET.roster.forEach(function(r){if(r.id!==entry.id)counts[r.team]++});
+      NET.roster.forEach(function(r){if(r.id!==entry.id&&!r.spectator&&(r.team==="CT"||r.team==="TR"))counts[r.team]++});
       if(counts[msg.team]<5){entry.team=msg.team;broadcastRoster()}
     }
     return;
@@ -5566,7 +5766,7 @@ function hostOnData(peer,msg){
   else if(msg.t==="grenade")handleRemoteGrenade(bot,msg);
   else if(msg.t==="ready"){
     NET.readyIds[bot.id]=true;
-    var allReady=NET.roster.every(function(r){return r.isHost||NET.readyIds[r.id]});
+    var allReady=NET.roster.every(function(r){return r.isHost||r.spectator||r.pending||NET.readyIds[r.id]});
     if(allReady&&G.mode==="freeze")beginLive();
     else showCenter(bot.name+" está pronto","",1.4);
   }
@@ -5579,11 +5779,13 @@ function guestOnData(msg){
     NET.mode="guest";NET.pendingRole="";NET.myId=msg.myId;
     NET.roster=msg.roster||[];NET.code=msg.code||NET.code;
     CFG.map=msg.map||CFG.map;CFG.diff=msg.diff==null?CFG.diff:msg.diff;
+    if(msg.noBots!=null)NET.noBots=!!msg.noBots;
     var me=myRosterEntry();
-    NET.guestActive=!(me&&me.pending);
+    NET.guestActive=!(me&&(me.pending||me.spectator));
     trackPresence();
-    netStatus("Conectado à sala <b>"+NET.code+"</b> como <b>"+escapeHtml(me?me.name:NET.name)+"</b> ("+(me?me.team:"?")+" · "+platformLabel()+" · "+routeLabel()+").<br>"+
-      (msg.started?"A partida já começou: você assiste e entra jogando no próximo round.":"Aguardando o host iniciar a partida…"));
+    netStatus("Conectado à sala <b>"+NET.code+"</b> como <b>"+escapeHtml(me?me.name:NET.name)+"</b> ("+platformLabel()+" · "+routeLabel()+").<br>"+
+      (NET.noBots?"<b>Sem bots</b> ligado: só jogadores reais.<br>":"Bots completam os times até 5x5.<br>")+
+      (msg.selecting?"Escolha seu time na tela SELECT TEAM.":msg.started?"A partida já começou: você assiste e entra jogando no próximo round.":"Aguardando o host iniciar — ele abre a escolha de times e você escolhe TR, CT, Auto ou Espectador."));
     buildMap(CFG.map);viewModel.visible=false;
     syncSettingsUI();updateOnlineUI();
     tone(1040,0.12,0.16,"sine");
@@ -5595,6 +5797,7 @@ function guestOnData(msg){
   }
   else if(msg.t==="roster"){
     NET.roster=msg.roster||[];
+    if(NET.selecting)renderTeamSelect();
     var me2=myRosterEntry();
     if(me2&&!me2.pending&&!NET.guestActive&&G.mode==="freeze")NET.guestActive=true;
     updateOnlineUI();
@@ -5609,9 +5812,29 @@ function guestOnData(msg){
   }
   else if(msg.t==="settings"){
     CFG.map=msg.map||CFG.map;CFG.diff=msg.diff==null?CFG.diff:msg.diff;
-    if(G.mode==="menu"){buildMap(CFG.map);viewModel.visible=false}
-    syncSettingsUI();
-    netStatus("Host escolheu <b>"+escapeHtml((MAPS[CFG.map]||{}).name||CFG.map)+"</b>. Aguardando iniciar…");
+    if(msg.noBots!=null)NET.noBots=!!msg.noBots;
+    if(G.mode==="menu"&&!NET.selecting){buildMap(CFG.map);viewModel.visible=false}
+    syncSettingsUI();updateOnlineUI();
+    if(NET.selecting)renderTeamSelect();
+    else netStatus("Host escolheu <b>"+escapeHtml((MAPS[CFG.map]||{}).name||CFG.map)+"</b> · "+
+      (NET.noBots?"<b>Sem bots</b>: só jogadores reais.":"Bots completam os times até 5x5.")+" Aguardando iniciar…");
+  }
+  else if(msg.t==="teamSelect"){
+    NET.roster=msg.roster||NET.roster;
+    CFG.map=msg.map||CFG.map;CFG.diff=msg.diff==null?CFG.diff:msg.diff;
+    if(msg.noBots!=null)NET.noBots=!!msg.noBots;
+    NET.started=false;NET.myPickChoice=null;
+    openTeamSelect();
+  }
+  else if(msg.t==="selectState"){
+    NET.roster=msg.roster||NET.roster;
+    if(msg.noBots!=null)NET.noBots=!!msg.noBots;
+    if(NET.selecting)renderTeamSelect();
+    updateOnlineUI();
+  }
+  else if(msg.t==="pickDenied"){
+    NET.myPickChoice=null;
+    if(NET.selecting){renderTeamSelect();$("tsMsg").textContent=msg.text||"Escolha recusada pelo host."}
   }
   else if(msg.t==="start")startOnlineGuest(msg);
   else if(msg.t==="snap")applySnapshot(msg);
@@ -5623,8 +5846,10 @@ function guestOnData(msg){
     netStatus(escapeHtml(text));
   }
   else if(msg.t==="lobby"){
-    NET.started=false;NET.readySent=false;
+    NET.started=false;NET.readySent=false;NET.selecting=false;NET.myPickChoice=null;
+    closeTeamSelect();
     if(G.mode!=="menu")quitToMenu();
+    else{$("menu").classList.remove("hidden");$("hud").classList.add("hidden")}
     netStatus("Voltamos pro lobby da sala <b>"+NET.code+"</b>. Aguardando o host iniciar de novo…");
     updateOnlineUI();
   }
@@ -5635,26 +5860,203 @@ function guestOnData(msg){
     if(wasInGame)quitToMenu();
   }
 }
+/* Iniciar online NÃO cai direto no round: abre a tela SELECT TEAM
+   pra todo mundo. O primeiro round de compra só começa quando
+   todos escolherem e o host clicar em "Começar partida". */
 function startOnlineHost(){
-  if(!isHost())return;
+  if(!isHost()||NET.selecting)return;
   readPlayerName();
-  NET.roster[0].name=NET.name;NET.roster[0].team=CFG.team;
-  NET.started=true;NET.readyIds={};
-  netBroadcast({t:"start",map:CFG.map,diff:CFG.diff,roster:NET.roster});
-  broadcastRoster();
+  NET.roster[0].name=NET.name;
+  NET.started=false;NET.selecting=true;NET.myPickChoice=null;NET.readyIds={};
+  NET.roster.forEach(function(r){r.pick=null;r.spectator=false;r.auto=false;r.pending=false});
+  netBroadcast(teamSelectMsg());
+  openTeamSelect();
+}
+function teamSelectMsg(){
+  return {t:"teamSelect",map:CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster};
+}
+function broadcastSelectState(){
+  if(!isHost())return;
+  netBroadcast({t:"selectState",noBots:NET.noBots,roster:NET.roster});
+}
+function confirmStartOnline(){
+  if(!isHost()||!NET.selecting||!allPicked())return;
+  NET.selecting=false;NET.started=true;NET.readyIds={};
+  netBroadcast({t:"start",map:CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster});
   startMatch();
   netSendSnapshot();
+}
+function cancelTeamSelect(){
+  if(!isHost()||!NET.selecting)return;
+  NET.selecting=false;NET.myPickChoice=null;
+  NET.roster.forEach(function(r){r.pick=null;r.spectator=false;r.auto=false});
+  netBroadcast({t:"lobby"});
+  broadcastRoster();
+  closeTeamSelect();
+  G.mode="menu";G.paused=false;
+  $("hud").classList.add("hidden");
+  $("menu").classList.remove("hidden");
+  buildMap(CFG.map);viewModel.visible=false;
+  hostLobbyStatus();
+  updateOnlineUI();
+}
+/* ---------- tela SELECT TEAM ---------- */
+var MAP_DESCRIPTIONS={
+  dust2:{title:"Dust 2 - Bomb/Defuse",
+    ct:"Contra-Terroristas: impeça os Terroristas de plantar a C4 nos bombs A e B. Desarme qualquer bomba que ameace os bombs.",
+    tr:"Terroristas: quem carrega a C4 deve plantar em um dos bombs e defender até ela explodir.",
+    notes:"Outras notas: Long A, portas do meio e túnel pro B. São 2 bombs na missão."},
+  mirage:{title:"Mirage - Bomb/Defuse",
+    ct:"Contra-Terroristas: impeça os Terroristas de plantar a C4 nos bombs A e B. Desarme qualquer bomba que ameace os bombs.",
+    tr:"Terroristas: quem carrega a C4 deve plantar em um dos bombs e defender até ela explodir.",
+    notes:"Outras notas: palácio e janela do meio pro A, apartamentos pro B. São 2 bombs na missão."},
+  inferno:{title:"Inferno - Bomb/Defuse",
+    ct:"Contra-Terroristas: impeça os Terroristas de plantar a C4 nos bombs A e B. Desarme qualquer bomba que ameace os bombs.",
+    tr:"Terroristas: quem carrega a C4 deve plantar em um dos bombs e defender até ela explodir.",
+    notes:"Outras notas: arco pro A, banana apertada pro B e o meio ligando os dois. São 2 bombs na missão."}
+};
+function pickCounts(exceptId){
+  var counts={CT:0,TR:0};
+  NET.roster.forEach(function(r){
+    if(r.id!==exceptId&&(r.pick==="CT"||r.pick==="TR"))counts[r.pick]++;
+  });
+  return counts;
+}
+function allPicked(){
+  return NET.roster.length>0&&NET.roster.every(function(r){return !!r.pick});
+}
+/* host aplica a escolha de um jogador (dele ou de um convidado).
+   AUTO ASSIGN cai no time com menos jogadores escolhidos. */
+function applyPick(id,choice){
+  if(!isHost()||!NET.selecting)return false;
+  var entry=null;
+  NET.roster.forEach(function(r){if(r.id===id)entry=r});
+  if(!entry)return false;
+  var counts=pickCounts(id);
+  var resolved=choice;
+  if(choice==="AUTO")resolved=counts.TR<=counts.CT?"TR":"CT";
+  if((resolved==="CT"||resolved==="TR")&&counts[resolved]>=5)return false;
+  if(resolved!=="CT"&&resolved!=="TR"&&resolved!=="SPEC")return false;
+  entry.pick=resolved;
+  entry.auto=(choice==="AUTO");
+  entry.spectator=(resolved==="SPEC");
+  if(resolved==="CT"||resolved==="TR")entry.team=resolved;
+  renderTeamSelect();
+  broadcastSelectState();
+  tone(760,0.06,0.09,"sine");
+  return true;
+}
+function choosePick(choice){
+  if(!NET.selecting)return;
+  NET.myPickChoice=choice;
+  if(isHost()){
+    if(!applyPick(NET.myId,choice)){
+      NET.myPickChoice=null;renderTeamSelect();
+      $("tsMsg").textContent="Esse time já tem 5 jogadores. Escolha o outro, Auto ou Espectador.";
+    }
+  }else if(isGuest()){
+    renderTeamSelect();
+    netSend({t:"pick",choice:choice});
+  }
+}
+function openTeamSelect(){
+  NET.selecting=true;
+  G.mode="menu";G.paused=false;G.buyOpen=false;G.scoreOpen=false;input.fire=false;
+  clearRelock();
+  $("menu").classList.add("hidden");
+  $("hud").classList.add("hidden");
+  $("pauseMenu").classList.add("hidden");
+  $("buyMenu").classList.add("hidden");
+  $("scoreMenu").classList.add("hidden");
+  document.body.classList.remove("touch");
+  exitPointerLock();exitFullscreen();syncCursor();
+  buildMap(CFG.map);viewModel.visible=false;
+  $("teamSelect").classList.remove("hidden");
+  renderTeamSelect();
+  updateOnlineUI();
+  tone(660,0.1,0.12,"sine");
+}
+function closeTeamSelect(){
+  var el=$("teamSelect");
+  if(el)el.classList.add("hidden");
+}
+function renderTeamSelect(){
+  if(!$("teamSelect")||$("teamSelect").classList.contains("hidden"))return;
+  $("tsRoomCode").textContent=NET.code||"------";
+  var desc=MAP_DESCRIPTIONS[CFG.map]||MAP_DESCRIPTIONS.dust2;
+  $("tsDesc").innerHTML="<b class='tsMapName'>"+escapeHtml(desc.title)+"</b>"+
+    "<p>"+escapeHtml(desc.ct)+"</p><p>"+escapeHtml(desc.tr)+"</p>"+
+    "<p>"+escapeHtml(desc.notes)+"</p>"+
+    "<p class='tsBotsLine'>"+(NET.noBots
+      ?"Sem bots: só jogadores reais nesta partida."
+      :"Bots completam os times até 5x5.")+"</p>"+
+    "<p>A partida só começa quando todos escolherem e o host confirmar.</p>";
+  var counts=pickCounts(null);
+  $("tsCountTR").textContent=counts.TR+"/5";
+  $("tsCountCT").textContent=counts.CT+"/5";
+  var me=myRosterEntry();
+  var myPick=me?me.pick:null;
+  var selTR=myPick==="TR",selCT=myPick==="CT",selSpec=myPick==="SPEC";
+  var selAuto=!myPick&&NET.myPickChoice==="AUTO";
+  if(!myPick&&NET.myPickChoice==="TR")selTR=true;
+  if(!myPick&&NET.myPickChoice==="CT")selCT=true;
+  if(!myPick&&NET.myPickChoice==="SPEC")selSpec=true;
+  $("tsBtnTR").classList.toggle("sel",selTR);
+  $("tsBtnCT").classList.toggle("sel",selCT);
+  $("tsBtnAuto").classList.toggle("sel",selAuto);
+  $("tsBtnSpec").classList.toggle("sel",selSpec);
+  $("tsBtnTR").disabled=counts.TR>=5&&myPick!=="TR";
+  $("tsBtnCT").disabled=counts.CT>=5&&myPick!=="CT";
+  var list=$("tsPlayerList");list.innerHTML="";
+  NET.roster.forEach(function(r){
+    var row=document.createElement("div");row.className="tsPlayer";
+    var chip,cls="";
+    if(r.pick==="TR")chip="TERRORIST"+(r.auto?" · AUTO":"");
+    else if(r.pick==="CT"){chip="CT"+(r.auto?" · AUTO":"");cls=" ct"}
+    else if(r.pick==="SPEC")chip="ESPECTADOR";
+    else{chip="AGUARDANDO…";cls=" wait"}
+    row.innerHTML="<span>"+escapeHtml(r.name)+
+      (r.id===NET.myId?" (você)":"")+(r.isHost?" · host":"")+
+      "</span><span class='tsPlat'>"+escapeHtml(r.platform)+"</span>"+
+      "<span class='tsChip"+cls+"'>"+chip+"</span>";
+    list.appendChild(row);
+  });
+  var waiting=NET.roster.filter(function(r){return !r.pick}).length;
+  var confirm=$("tsConfirm"),wait=$("tsWait");
+  if(isHost()){
+    confirm.classList.remove("hidden");wait.classList.add("hidden");
+    $("tsCancel").classList.remove("hidden");
+    $("tsLeave").classList.add("hidden");
+    confirm.disabled=!allPicked();
+    confirm.textContent=allPicked()
+      ?"▶ Começar partida"
+      :"Aguardando "+waiting+" jogador(es) escolherem…";
+    $("tsMsg").textContent=myPick
+      ?(allPicked()?"Todos escolheram. Pode começar a partida!":"Você escolheu. Falta "+waiting+" jogador(es).")
+      :"Escolha seu time: teclas 1, 2, 5 ou 6.";
+  }else{
+    confirm.classList.add("hidden");wait.classList.remove("hidden");
+    $("tsCancel").classList.add("hidden");
+    $("tsLeave").classList.remove("hidden");
+    wait.textContent=myPick
+      ?(waiting?"Você escolheu. Aguardando "+waiting+" jogador(es) e o host começar a partida…"
+              :"Todos escolheram. Aguardando o host começar a partida…")
+      :"Escolha seu time: teclas 1, 2, 5 ou 6.";
+    $("tsMsg").textContent="";
+  }
 }
 function startOnlineGuest(msg){
   NET.roster=msg.roster||NET.roster;
   CFG.map=msg.map||CFG.map;CFG.diff=msg.diff==null?CFG.diff:msg.diff;
-  NET.started=true;NET.readySent=false;
+  if(msg.noBots!=null)NET.noBots=!!msg.noBots;
+  NET.started=true;NET.selecting=false;NET.myPickChoice=null;NET.readySent=false;
   var me=myRosterEntry();
-  NET.guestActive=!(me&&me.pending);
+  NET.guestActive=!(me&&(me.pending||me.spectator));
   startMatch();
   if(!NET.guestActive){
     P.alive=false;closeBuy(false);G.spectate=null;ensureSpectate();
-    showCenter("Você entra no próximo round","Assistindo seu time enquanto isso.",3.5);
+    showCenter(G.meSpectator?"Você está de espectador":"Você entra no próximo round",
+      G.meSpectator?"Clique pra trocar quem está assistindo.":"Assistindo seu time enquanto isso.",3.5);
     updateHUD();
   }
   updateOnlineUI();
@@ -5666,7 +6068,7 @@ function serializeAmmo(ammo){
   return out;
 }
 function entitySnapshot(){
-  var list=[{
+  var list=G.meSpectator?[]:[{
     id:NET.myId,name:NET.name,team:G.playerTeam,platform:platformLabel(),isHuman:true,pending:false,
     x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw+Math.PI,pitch:P.pitch,hp:P.hp,armor:P.armor,alive:P.alive,
     weapon:currentWeaponId(),primary:P.weapons.primary,secondary:P.weapons.secondary,
@@ -5801,9 +6203,10 @@ function applySnapshot(msg,force){
   if(msg.mode!==prevMode||msg.round!==prevRound){
     if(msg.mode==="freeze"){
       NET.readySent=false;G.spectate=null;
-      if(P.alive||NET.guestActive)openBuy();
+      if(!G.meSpectator&&(P.alive||NET.guestActive))openBuy();
       showCenter((G.map?G.map.name:"")+" — Round "+msg.round,
-        G.playerTeam==="CT"?"Defenda os bombs A e B.":"Plante a bomba no A ou no B (segure E).",3.2);
+        G.meSpectator?"Você está de espectador — clique pra trocar quem está assistindo.":
+        (G.playerTeam==="CT"?"Defenda os bombs A e B.":"Plante a bomba no A ou no B (segure E)."),3.2);
       buySig="";renderBuy(true);
     }else if(msg.mode==="live"){
       closeBuy(false);
@@ -6189,6 +6592,24 @@ function netTickGuest(dt){
   if(NET.pingT<=0){NET.pingT=2;netSend({t:"ping",at:Date.now()})}
 }
 function setupOnlineUI(){
+  $("noBotsRow").addEventListener("click",function(){
+    if(!isHost()||NET.started||NET.selecting)return;
+    NET.noBots=!NET.noBots;
+    initAudio();tone(NET.noBots?880:520,0.07,0.1,"sine");
+    broadcastLobbySettings();
+    updateOnlineUI();
+    hostLobbyStatus();
+  });
+  $("tsBtnTR").addEventListener("click",function(){choosePick("TR")});
+  $("tsBtnCT").addEventListener("click",function(){choosePick("CT")});
+  $("tsBtnAuto").addEventListener("click",function(){choosePick("AUTO")});
+  $("tsBtnSpec").addEventListener("click",function(){choosePick("SPEC")});
+  $("tsConfirm").addEventListener("click",confirmStartOnline);
+  $("tsCancel").addEventListener("click",cancelTeamSelect);
+  $("tsLeave").addEventListener("click",function(){
+    leaveRoom(false);
+    if(G.mode!=="menu")quitToMenu();
+  });
   $("createRoomBtn").addEventListener("click",createRoom);
   $("joinRoomBtn").addEventListener("click",joinRoom);
   $("leaveRoomBtn").addEventListener("click",function(){
@@ -6531,9 +6952,10 @@ function init(){
     });
   });
   segWire("teamRow","team",function(v){
+    if(NET.selecting||NET.started){syncSettingsUI();return}
     if(isHost()&&NET.roster[0]){
       var counts={CT:0,TR:0};
-      NET.roster.forEach(function(r){if(!r.isHost)counts[r.team]++});
+      NET.roster.forEach(function(r){if(!r.isHost&&!r.spectator&&(r.team==="CT"||r.team==="TR"))counts[r.team]++});
       if(counts[v]>=5){netStatus("Esse time já tem 5 jogadores na sala.");syncSettingsUI();return}
       CFG.team=v;NET.roster[0].team=v;broadcastRoster();return;
     }
