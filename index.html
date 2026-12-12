@@ -90,6 +90,21 @@ input[type=range]{width:100%;accent-color:#f5a623;height:28px;margin:0}
 .stat .k{font-size:10.5px;font-weight:800;letter-spacing:1.8px;color:#b9c4d0}
 .stat.low .v{color:#ff5757}
 #moneyBox .v{color:#7ee787;font-size:26px}
+#shieldBox .v{color:#5db0ff;font-size:30px}
+#shieldBox.empty .v{color:#5a6a7a}
+#pickupPrompt{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);background:rgba(8,11,16,.85);border:1px solid rgba(93,176,255,.65);color:#cfe8ff;font-weight:700;font-size:14.5px;padding:8px 15px;border-radius:8px;white-space:nowrap}
+#pickupPrompt b{color:#ffd27a}
+.mapGrid{grid-template-columns:repeat(4,1fr)}
+.mapArt.custom{background:linear-gradient(160deg,#2a3542,#171e28);display:grid;place-items:center}
+.mapArt.custom .plus{font-size:44px;font-weight:300;color:#f5a623;line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+#customMapPanel{margin-top:10px;background:#131922;border:1px solid rgba(245,166,35,.45);border-radius:10px;padding:12px 14px}
+#customMapPanel .cmTitle{font-weight:800;font-size:15px}
+#customMapStatus{margin-top:5px;font-size:13px;line-height:1.5;color:#aebccb}
+#customMapStatus .err{color:#ff8a8a;font-weight:700}
+#customMapStatus .ok{color:#7ee787;font-weight:700}
+.cmRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cmRow .btn{flex:1;min-width:140px}
+@media (max-width:760px){.mapGrid{grid-template-columns:repeat(2,1fr)}}
 #bottomRight{position:absolute;right:16px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));text-align:right;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 #weaponName{font-size:14px;font-weight:800;letter-spacing:1.6px;color:#dbe5ef;text-transform:uppercase}
 #ammo{font-size:42px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
@@ -422,9 +437,11 @@ body.editingTouch #touchEditor{display:block}
   <div id="netBox" class="hidden">Online</div>
   <div id="centerMsg" class="hidden"><div class="big" id="centerBig"></div><div class="sub" id="centerSub"></div></div>
   <div id="aimPrompt" class="hidden">Clique na tela para prender o mouse na mira (tela cheia)</div>
+  <div id="pickupPrompt" class="hidden"></div>
   <div id="prompt" class="hidden"><span id="promptText"></span><div class="bar hidden" id="promptBarWrap"><i id="promptBar"></i></div></div>
   <div id="bottomLeft">
     <div class="stat" id="hpBox"><div class="v" id="hp">100</div><div class="k">VIDA</div></div>
+    <div class="stat empty" id="shieldBox"><div class="v" id="shield">0</div><div class="k">ESCUDO</div></div>
     <div class="stat" id="moneyBox"><div class="v" id="money">800</div><div class="k">CRÉDITOS</div></div>
   </div>
   <div id="bottomRight">
@@ -443,9 +460,7 @@ body.editingTouch #touchEditor{display:block}
   <button class="tBtn" id="btnUse">USAR</button>
   <button class="tBtn" id="btnAds">MIRA</button>
   <button class="tBtn" id="btnCrouch">AGACHAR</button>
-  <button class="tBtn" id="btnHE">HE</button>
-  <button class="tBtn" id="btnSmoke">FUMAÇA</button>
-  <button class="tBtn" id="btnFlash">FLASH</button>
+  <button class="tBtn" id="btnHE">GRANADA</button>
   <button class="tBtn" id="btnPause" aria-label="Pausar e abrir as configurações">PAUSA</button>
   <button id="btnBuy">COMPRAR</button>
 </div>
@@ -473,6 +488,21 @@ body.editingTouch #touchEditor{display:block}
         <div class="mapArt inferno"><span class="site">B</span><span class="route">BANANA · ARCO · MEIO</span></div>
         <div class="mapMeta"><b>Inferno</b><span>Vila italiana: banana apertada, arco e casas de telhado.</span></div>
       </button>
+      <button class="mapCard" data-map="custom" id="customMapCard">
+        <div class="mapArt custom"><span class="plus">+</span></div>
+        <div class="mapMeta"><b id="customMapName">Importar mapa</b><span id="customMapDesc">Um .bsp do CS 1.6 + minimapa .bmp.</span></div>
+      </button>
+    </div>
+    <div id="customMapPanel" class="hidden">
+      <div class="cmTitle">Mapa importado (.bsp do CS 1.6)</div>
+      <div id="customMapStatus">Escolha o arquivo <b>.bsp</b> do mapa (GoldSrc/CS 1.6). Se tiver, escolha também o minimapa <b>.bmp</b> (ex.: de_mirage.bmp, 1024×768) — pode selecionar os dois de uma vez.</div>
+      <div class="cmRow">
+        <button class="btn primary" id="pickBspBtn" type="button">Escolher .bsp (+ .bmp)</button>
+        <button class="btn" id="pickBmpBtn" type="button">Só o minimapa .bmp</button>
+        <button class="btn hidden" id="removeCustomBtn" type="button">Remover mapa</button>
+      </div>
+      <input type="file" id="bspFileInput" accept=".bsp,.bmp" multiple class="hidden" aria-label="Arquivo .bsp do mapa e minimapa .bmp">
+      <input type="file" id="bmpFileInput" accept=".bmp,image/bmp" class="hidden" aria-label="Minimapa .bmp">
     </div>
 
     <div class="sectionLabel">2 · Seu time</div>
@@ -544,7 +574,8 @@ body.editingTouch #touchEditor{display:block}
       <div><b>Clique</b> atirar · <b>Botão direito</b> ADS/luneta (Classic: rajada de 3 · Bucky: cápsula · faca: golpe forte)</div>
       <div><b>R</b> recarregar · <b>1 2 3</b> trocar de arma</div>
       <div><b>B</b> menu de compra (mouse livre) · clique pra comprar</div>
-      <div><b>G</b> granada HE · <b>F</b> fumaça · <b>4</b> ou <b>V</b> flash-bang</div>
+      <div><b>4</b> cicla granadas na mão (HE/Fumaça/Flash) · <b>clique</b> joga · <b>botão direito</b> joga curto por baixo · <b>G/F/V</b> pega HE/Fumaça/Flash direto na mão</div>
+      <div><b>E</b> pegar arma caída no chão (troca pela sua do mesmo tipo) · passar por cima pega se o slot estiver livre</div>
       <div><b>Shift</b> andar devagar · <b>C</b> agachar</div>
       <div><b>Espaço</b> pular · morto: assumir o aliado assistido</div>
       <div><b>Tab</b> placar · <b>Enter</b> pronto · morto: <b>clique</b> troca o aliado assistido</div>
@@ -1012,7 +1043,9 @@ var WEAPON_ORDER=["classic","shorty","frenzy","ghost","bandit","sheriff",
   "stinger","spectre","bucky","judge",
   "bulldog","guardian","vandal","warden","phantom",
   "marshal","outlaw","operator","ares","odin"];
-var BUY_CATS=["Pistolas","SMGs","Escopetas","Rifles","Snipers","Pesadas","Utilitários"];
+var GRENADE_ORDER=["he","smoke","flash"];
+var GRENADE_NAMES={he:"Granada HE",smoke:"Fumaça",flash:"Flash-Bang"};
+var BUY_CATS=["Pistolas","SMGs","Escopetas","Rifles","Snipers","Pesadas","Escudos","Utilitários"];
 /* dano exato da faixa de distância (cabeça/corpo/perna) */
 function weaponDamage(w,dist,part){
   var band=w.bands[w.bands.length-1];
@@ -1034,7 +1067,7 @@ var G={
   mode:"menu", /* menu | freeze | live | roundEnd | matchEnd */
   paused:false,map:null,round:0,score:{CT:0,TR:0},
   clock:ROUND_TIME,freeze:0,endTimer:0,bomb:null,playerTeam:"CT",
-  bots:[],grenades:[],smokes:[],tracers:[],puffs:[],
+  bots:[],grenades:[],smokes:[],tracers:[],puffs:[],drops:[],
   spectate:null, /* bot aliado assistido em 1ª pessoa quando o jogador morre */
   meSpectator:false, /* escolheu SPECTATE na tela de times: só assiste */
   roundTeamSizes:{CT:0,TR:0}, /* quantos cada time tinha no começo do round */
@@ -1043,6 +1076,7 @@ var G={
 var P={ /* jogador */
   pos:null,yaw:0,pitch:0,vy:0,onGround:true,hp:100,armor:0,money:800,alive:true,
   weapons:{primary:null,secondary:null,knife:true},cur:"secondary",
+  grenadeSel:"he",prevSlot:"secondary",
   ammo:{},he:0,smoke:0,flash:0,flashT:0,kit:false,kills:0,deaths:0,hasBomb:false,
   lastShot:0,reloading:0,spray:0,scoped:false,ads:false,channel:0,channelKind:null,stepAcc:0,bob:0,landT:0,tagT:0,recoilAccum:0
 };
@@ -1573,6 +1607,21 @@ var NODES=[[-39,0],[-39,-22],[-39,22],[-29,-22],[-29,0],[-29,22],[-16,-22],[-16,
   [27,-22],[27,0],[27,22],[34,-22],[34,22],[39,0],[39,-22],[39,22]];
 var SITE_A={x:34,z:-22},SITE_B={x:34,z:22};
 var SPAWN_TR={x:-39,z:0},SPAWN_CT={x:39,z:0};
+var BUILTIN_NODES=NODES.slice();
+/* mapa importado (.bsp): preenchido pelo parser; null = nenhum */
+var CUSTOM_MAP=null;
+MAPS.custom={
+  name:"Mapa importado",sky:0xaed4ea,fog:0xd9c9a4,ground:"groundStone",groundRep:22,
+  wall:"plasterWhite",wall2:"plasterYellow",accent:"brickLight",roof:"roofRed",
+  sun:0xfff4de,sunI:1.1,hemiSky:0xd6ecff,hemiGround:0xa8906a,
+  places:{top:"Mapa importado",mid:"Mapa importado",bottom:"Mapa importado",connector:"Mapa importado",siteA:"Bomb A",siteB:"Bomb B",spawnCT:"Base CT",spawnTR:"Base TR"},
+  signs:[]
+};
+function resetBuiltinLayout(){
+  SITE_A={x:34,z:-22};SITE_B={x:34,z:22};
+  SPAWN_TR={x:-39,z:0};SPAWN_CT={x:39,z:0};
+  NODES=BUILTIN_NODES.slice();
+}
 
 /* ---------------- Three.js: cena leve ---------------- */
 var renderer,scene,camera,worldGroup=null,colliders=[],shootMeshes=[],nodeEdges=[];
@@ -1586,6 +1635,7 @@ function applyLightScale(){
   if(hemiLight)hemiLight.intensity=0.95*(CFG.qual===0?0.9:1);
 }
 function fogRange(){
+  if(G.mapId==="custom")return PERF.minView?[55,150]:[75,230];
   if(PERF.minView)return[40,100];
   if(CFG.qual===0)return[58,128];
   if(CFG.qual===1)return[55,150];
@@ -1625,7 +1675,7 @@ function applyQuality(){
   renderer.toneMapping=CFG.qual===0?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=CFG.qual===2?1.18:1.12;
   if(camera){
-    camera.far=PERF.minView?105:(CFG.qual===0?135:(CFG.qual===1?175:220));
+    camera.far=G.mapId==="custom"?(PERF.minView?170:280):(PERF.minView?105:(CFG.qual===0?135:(CFG.qual===1?175:220)));
     camera.updateProjectionMatrix();
   }
   if(scene&&scene.fog){var fr=fogRange();scene.fog.near=fr[0];scene.fog.far=fr[1]}
@@ -1747,16 +1797,24 @@ function addBox(group,x,y,z,w,h,d,material,opts){
   return mesh;
 }
 function buildMap(mapId){
+  if(mapId==="custom"&&!CUSTOM_MAP)mapId="dust2"; /* sem .bsp importado: volta pro Dust 2 */
   if(worldGroup){scene.remove(worldGroup);disposeGroup(worldGroup)}
   G.bots.forEach(function(b){scene.remove(b.group)});
   G.bots=[];G.grenades.forEach(function(g){scene.remove(g.mesh)});G.grenades=[];
   G.smokes.forEach(function(sm){scene.remove(sm.group)});G.smokes=[];
   G.tracers.forEach(function(t){scene.remove(t.line);t.line.geometry.dispose();t.line.material.dispose()});G.tracers=[];
+  if(typeof clearDrops==="function")clearDrops();
   G.puffs.forEach(function(pf){scene.remove(pf.sprite);pf.sprite.material.dispose()});G.puffs=[];
   if(bombMesh){scene.remove(bombMesh);bombMesh=null}
   colliders=[];shootMeshes=[];worldGroup=new THREE.Group();scene.add(worldGroup);
   radarBg=null; /* fundo do radar remonta com os colliders novos */
   var def=MAPS[mapId];G.map=def;G.mapId=mapId;
+  if(mapId==="custom"){
+    buildCustomMap(); /* geometria/colisão/spawns do .bsp importado */
+    applyQuality();
+    return;
+  }
+  resetBuiltinLayout();
   scene.background=new THREE.Color(def.sky);
   var fr=fogRange();
   scene.fog=new THREE.Fog(def.fog,fr[0],fr[1]);
@@ -1851,7 +1909,7 @@ function buildMap(mapId){
 }
 function disposeGroup(g){
   g.traverse(function(o){
-    if(o.geometry)o.geometry.dispose();
+    if(o.geometry&&!(o.geometry.userData&&o.geometry.userData.shared))o.geometry.dispose();
     if(o.material&&!(o.material.userData&&o.material.userData.shared)){
       if(o.material.map)o.material.map.dispose(); /* placas/marcações únicas */
       o.material.dispose();
@@ -1947,6 +2005,666 @@ function buildProps(mapId,def){
       -70+j*17,hgt/2-0.5,58+rand(0,14),0,0,0,1,1,1,{receive:false});
   }
 }
+/* ---------------- Mapa importado (.bsp GoldSrc / CS 1.6) ----------------
+   Parser no navegador, sem biblioteca: lê os lumps do BSP v30,
+   monta a geometria mesclada por textura e quadrante (poucos
+   draw calls, frustum culling igual aos mapas do jogo), usa as
+   texturas embutidas no .bsp quando existem (senão cor plana),
+   colisão pelo hull do jogador (clipnodes), spawns TR/CT e
+   bombsites das entidades, e gera a malha de navegação dos bots
+   amostrando o chão. Escala: 40 unidades do CS = 1 metro.
+   Conversão de eixos: BSP (x,y,z) -> jogo (x, z, -y) * escala,
+   com o mapa centrado na origem. */
+var BSP_SCALE=1/40;
+function bspHash(buf){
+  var bytes=new Uint8Array(buf),h=0x811c9dc5;
+  var step=Math.max(1,Math.floor(bytes.length/65536));
+  for(var i=0;i<bytes.length;i+=step){h^=bytes[i];h=Math.imul(h,0x01000193)}
+  return ("0000000"+(h>>>0).toString(16)).slice(-8)+"-"+bytes.length;
+}
+function parseBspEntities(text){
+  var ents=[],re=/\{([^}]*)\}/g,m;
+  while((m=re.exec(text))){
+    var ent={},kv=/"([^"]*)"\s*"([^"]*)"/g,k;
+    while((k=kv.exec(m[1])))ent[k[1]]=k[2];
+    if(ent.classname)ents.push(ent);
+  }
+  return ents;
+}
+function parseBsp(buf,fileName){
+  var dv=new DataView(buf);
+  if(buf.byteLength<124)throw new Error("arquivo muito pequeno pra ser um .bsp");
+  var magic="";
+  for(var mi=0;mi<4;mi++)magic+=String.fromCharCode(dv.getUint8(mi));
+  var version=dv.getInt32(0,true);
+  if(magic==="VBSP"||version===19||version===20||version===21)
+    throw new Error("esse .bsp é da engine Source (CS:GO/CS2/CSS), não do CS 1.6 (GoldSrc). Baixe a versão de CS 1.6 do mapa.");
+  if(version!==30)
+    throw new Error("versão de .bsp não suportada ("+version+"). O jogo lê mapas do CS 1.6 / Half-Life (GoldSrc, versão 30).");
+  var lumps=[];
+  for(var i=0;i<15;i++){
+    var off=dv.getInt32(4+i*8,true),len=dv.getInt32(8+i*8,true);
+    if(off<0||len<0||off+len>buf.byteLength)
+      throw new Error("arquivo .bsp corrompido ou incompleto (lump "+i+" fora do arquivo).");
+    lumps.push({off:off,len:len});
+  }
+  function lumpBytes(idx){
+    return new Uint8Array(buf,lumps[idx].off,lumps[idx].len);
+  }
+  var entBytes=lumpBytes(0),entText="";
+  for(var ei=0;ei<entBytes.length;ei++)entText+=String.fromCharCode(entBytes[ei]);
+  var entities=parseBspEntities(entText);
+  /* estruturas cruas (arrays tipados sobre o buffer) */
+  var planesOff=lumps[1].off,planesN=Math.floor(lumps[1].len/20);
+  var verts=new Float32Array(buf.slice(lumps[3].off,lumps[3].off+Math.floor(lumps[3].len/12)*12));
+  var nodesOff=lumps[5].off,nodesN=Math.floor(lumps[5].len/24);
+  var texinfoOff=lumps[6].off,texinfoN=Math.floor(lumps[6].len/40);
+  var facesOff=lumps[7].off,facesN=Math.floor(lumps[7].len/20);
+  var clipOff=lumps[9].off,clipN=Math.floor(lumps[9].len/8);
+  var leavesOff=lumps[10].off,leavesN=Math.floor(lumps[10].len/28);
+  var edgesOff=lumps[12].off,edgesN=Math.floor(lumps[12].len/4);
+  var surfOff=lumps[13].off,surfN=Math.floor(lumps[13].len/4);
+  var modelsOff=lumps[14].off,modelsN=Math.floor(lumps[14].len/64);
+  if(!facesN||!modelsN||!verts.length)
+    throw new Error("esse .bsp não tem geometria de mapa (faces/modelos vazios).");
+  /* texturas embutidas (miptex) */
+  var texLump=lumps[2],textures=[];
+  if(texLump.len>=4){
+    var texCount=dv.getInt32(texLump.off,true);
+    for(var ti=0;ti<texCount&&ti<1024;ti++){
+      var toff=dv.getInt32(texLump.off+4+ti*4,true);
+      if(toff<0||texLump.off+toff+40>buf.byteLength){textures.push(null);continue}
+      var base=texLump.off+toff,name="";
+      for(var ni=0;ni<16;ni++){
+        var ch=dv.getUint8(base+ni);if(!ch)break;name+=String.fromCharCode(ch);
+      }
+      var tw=dv.getInt32(base+16,true),th=dv.getInt32(base+20,true);
+      var mips=[dv.getInt32(base+24,true),dv.getInt32(base+28,true),
+                dv.getInt32(base+32,true),dv.getInt32(base+36,true)];
+      textures.push({name:name,w:tw,h:th,mips:mips,base:base,
+        embedded:mips[0]>0&&tw>0&&th>0&&tw<=1024&&th<=1024});
+    }
+  }
+  /* modelos (worldspawn + brush entities) */
+  var models=[];
+  for(var mo=0;mo<modelsN;mo++){
+    var mb=modelsOff+mo*64;
+    models.push({
+      mins:[dv.getFloat32(mb,true),dv.getFloat32(mb+4,true),dv.getFloat32(mb+8,true)],
+      maxs:[dv.getFloat32(mb+12,true),dv.getFloat32(mb+16,true),dv.getFloat32(mb+20,true)],
+      origin:[dv.getFloat32(mb+24,true),dv.getFloat32(mb+28,true),dv.getFloat32(mb+32,true)],
+      head:[dv.getInt32(mb+36,true),dv.getInt32(mb+40,true),dv.getInt32(mb+44,true),dv.getInt32(mb+48,true)],
+      firstFace:dv.getInt32(mb+56,true),numFaces:dv.getInt32(mb+60,true)
+    });
+  }
+  var world=models[0];
+  var centerX=(world.mins[0]+world.maxs[0])/2,centerY=(world.mins[1]+world.maxs[1])/2;
+  function toGame(bx,by,bz){
+    return[(bx-centerX)*BSP_SCALE,bz*BSP_SCALE,-(by-centerY)*BSP_SCALE];
+  }
+  /* entidades: spawns, bombsites, dono de cada modelo */
+  var spawnsCT=[],spawnsTR=[],sites=[],modelOwner={};
+  entities.forEach(function(ent){
+    if(ent.model&&ent.model[0]==="*")modelOwner[parseInt(ent.model.slice(1),10)]=ent;
+    var org=ent.origin?ent.origin.split(/\s+/).map(Number):null;
+    var yawDeg=0;
+    if(ent.angles)yawDeg=parseFloat(ent.angles.split(/\s+/)[1])||0;
+    else if(ent.angle)yawDeg=parseFloat(ent.angle)||0;
+    if(org&&org.length>=3){
+      var gp=toGame(org[0],org[1],org[2]);
+      var sp={x:gp[0],y:gp[1],z:gp[2],yaw:(yawDeg-90)*Math.PI/180};
+      if(ent.classname==="info_player_start")spawnsCT.push(sp);
+      else if(ent.classname==="info_player_deathmatch")spawnsTR.push(sp);
+    }
+    if((ent.classname==="func_bomb_target"||ent.classname==="info_bomb_target")){
+      if(ent.model&&ent.model[0]==="*"){
+        var mm=models[parseInt(ent.model.slice(1),10)];
+        if(mm){
+          var c=toGame((mm.mins[0]+mm.maxs[0])/2,(mm.mins[1]+mm.maxs[1])/2,mm.maxs[2]);
+          var r=Math.max(mm.maxs[0]-mm.mins[0],mm.maxs[1]-mm.mins[1])*BSP_SCALE/2;
+          sites.push({x:c[0],z:c[2],r:clamp(r+1.5,4.5,9)});
+        }
+      }else if(org&&org.length>=3){
+        var gp2=toGame(org[0],org[1],org[2]);
+        sites.push({x:gp2[0],z:gp2[2],r:7});
+      }
+    }
+  });
+  var bounds={
+    minX:(world.mins[0]-centerX)*BSP_SCALE,maxX:(world.maxs[0]-centerX)*BSP_SCALE,
+    minZ:-(world.maxs[1]-centerY)*BSP_SCALE,maxZ:-(world.mins[1]-centerY)*BSP_SCALE
+  };
+  /* fallbacks se o mapa não trouxer spawn/bomb */
+  if(!spawnsCT.length)spawnsCT=[{x:bounds.minX+4,y:0,z:0,yaw:-Math.PI/2}];
+  if(!spawnsTR.length)spawnsTR=[{x:bounds.maxX-4,y:0,z:0,yaw:Math.PI/2}];
+  if(sites.length<2){
+    sites.push({x:bounds.maxX-8,z:bounds.minZ+8,r:7});
+    if(sites.length<2)sites.push({x:bounds.maxX-8,z:bounds.maxZ-8,r:7});
+  }
+  var message="";
+  entities.forEach(function(e){if(e.classname==="worldspawn"&&e.message)message=e.message});
+  /* planos/clipnodes em arrays tipados: colisão e navegação
+     consultam isso milhares de vezes na importação e no jogo */
+  var planesF=new Float32Array(planesN*4);
+  for(var pi=0;pi<planesN;pi++){
+    var pb3=planesOff+pi*20;
+    planesF[pi*4]=dv.getFloat32(pb3,true);
+    planesF[pi*4+1]=dv.getFloat32(pb3+4,true);
+    planesF[pi*4+2]=dv.getFloat32(pb3+8,true);
+    planesF[pi*4+3]=dv.getFloat32(pb3+12,true);
+  }
+  var clipPlane=new Int32Array(clipN),clipChild=new Int16Array(clipN*2);
+  for(var ci3=0;ci3<clipN;ci3++){
+    clipPlane[ci3]=dv.getInt32(clipOff+ci3*8,true);
+    clipChild[ci3*2]=dv.getInt16(clipOff+ci3*8+4,true);
+    clipChild[ci3*2+1]=dv.getInt16(clipOff+ci3*8+6,true);
+  }
+  var nodePlane=new Int32Array(nodesN),nodeChild=new Int16Array(nodesN*2);
+  for(var ni3=0;ni3<nodesN;ni3++){
+    nodePlane[ni3]=dv.getInt32(nodesOff+ni3*24,true);
+    nodeChild[ni3*2]=dv.getInt16(nodesOff+ni3*24+4,true);
+    nodeChild[ni3*2+1]=dv.getInt16(nodesOff+ni3*24+6,true);
+  }
+  var leafContents=new Int32Array(leavesN);
+  for(var li3=0;li3<leavesN;li3++)
+    leafContents[li3]=dv.getInt32(leavesOff+li3*28,true);
+  return{
+    fileName:fileName,hash:bspHash(buf),size:buf.byteLength,
+    name:(fileName||"mapa").replace(/\.bsp$/i,""),message:message,
+    dv:dv,buf:buf,entities:entities,textures:textures,models:models,
+    verts:verts,centerX:centerX,centerY:centerY,bounds:bounds,
+    spawnsCT:spawnsCT,spawnsTR:spawnsTR,sites:sites,modelOwner:modelOwner,
+    planesOff:planesOff,planesN:planesN,nodesOff:nodesOff,nodesN:nodesN,
+    texinfoOff:texinfoOff,texinfoN:texinfoN,facesOff:facesOff,facesN:facesN,
+    clipOff:clipOff,clipN:clipN,leavesOff:leavesOff,leavesN:leavesN,
+    edgesOff:edgesOff,edgesN:edgesN,surfOff:surfOff,surfN:surfN,
+    lightOff:lumps[8].off,lightLen:lumps[8].len,
+    planesF:planesF,clipPlane:clipPlane,clipChild:clipChild,
+    nodePlane:nodePlane,nodeChild:nodeChild,leafContents:leafContents,
+    minimapImg:null,minimapName:"",navStep:4,navGround:{}
+  };
+}
+/* conteúdo num ponto (unidades BSP): hull 0 = ponto (nodes/leaves),
+   hull 1 = jogador em pé (clipnodes, já expandido pelo compilador).
+   Retorna -1 vazio, -2 sólido, outros = água etc. */
+function bspContents(map,hull,modelIdx,bx,by,bz){
+  var model=map.models[modelIdx];
+  if(!model)return-1;
+  var x=bx-model.origin[0],y=by-model.origin[1],z=bz-model.origin[2];
+  var node=model.head[hull],guard=0,pf=map.planesF;
+  if(hull===0){
+    while(node>=0&&guard++<512){
+      if(node>=map.nodesN)return-1;
+      var plane=map.nodePlane[node]*4;
+      var d=pf[plane]*x+pf[plane+1]*y+pf[plane+2]*z-pf[plane+3];
+      node=map.nodeChild[node*2+(d>=0?0:1)];
+    }
+    var leaf=-node-1;
+    if(leaf<0||leaf>=map.leavesN)return-1;
+    return map.leafContents[leaf];
+  }
+  while(node>=0&&guard++<512){
+    if(node>=map.clipN)return-1;
+    var pl=map.clipPlane[node]*4;
+    var dd=pf[pl]*x+pf[pl+1]*y+pf[pl+2]*z-pf[pl+3];
+    node=map.clipChild[node*2+(dd>=0?0:1)];
+  }
+  return node; /* negativo = conteúdo */
+}
+function bspCollidableModels(map){
+  if(map._collModels)return map._collModels;
+  var list=[0];
+  for(var i=1;i<map.models.length;i++){
+    var owner=map.modelOwner[i];
+    var cls=owner?owner.classname:"";
+    if(cls==="func_bomb_target"||cls==="func_illusionary"||
+       cls.indexOf("trigger")===0||cls.indexOf("env_")===0)continue;
+    list.push(i);
+  }
+  map._collModels=list;
+  return list;
+}
+/* ponto do jogo -> sólido? pointHull=true usa hull 0 (tiro/granada),
+   senão hull do jogador com o centro do corpo na altura dada */
+function bspPointSolid(x,y,z,pointHull){
+  var map=CUSTOM_MAP;if(!map)return false;
+  var bx=x/BSP_SCALE+map.centerX,by=-(z/BSP_SCALE)+map.centerY,bz=y/BSP_SCALE;
+  var hull=pointHull?0:1;
+  var models=bspCollidableModels(map);
+  for(var i=0;i<models.length;i++){
+    var m=map.models[models[i]];
+    if(bx<m.mins[0]-40||bx>m.maxs[0]+40||by<m.mins[1]-40||by>m.maxs[1]+40||
+       bz<m.mins[2]-80||bz>m.maxs[2]+80)continue;
+    if(bspContents(map,hull,models[i],bx,by,bz)===-2)return true;
+  }
+  return false;
+}
+/* colisão do jogador/bot: se o centro do corpo entrou num sólido,
+   empurra pra fora pela direção livre mais perto (passos curtos) */
+function bspCollide(pos,feetY){
+  var map=CUSTOM_MAP;
+  var feet=(feetY!==undefined?feetY:(pos.y||0));
+  var cy=feet+0.9; /* centro do corpo (36 un. do hull) */
+  pos.x=clamp(pos.x,map.bounds.minX+0.4,map.bounds.maxX-0.4);
+  pos.z=clamp(pos.z,map.bounds.minZ+0.4,map.bounds.maxZ-0.4);
+  if(!bspPointSolid(pos.x,cy,pos.z,false))return;
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  for(var step=0.12;step<=1.1;step+=0.12){
+    for(var i=0;i<dirs.length;i++){
+      var nx=pos.x+dirs[i][0]*step,nz=pos.z+dirs[i][1]*step;
+      if(!bspPointSolid(nx,cy,nz,false)){pos.x=nx;pos.z=nz;return}
+    }
+  }
+}
+/* altura do chão: desce do ponto até achar sólido (hull do jogador) */
+function bspGroundHeight(x,z,feetY){
+  var map=CUSTOM_MAP;
+  var top=(feetY!==undefined?feetY:0)+1.1;
+  var bottom=top-8;
+  /* se já está dentro do sólido no topo (parede), mantém a altura */
+  if(bspPointSolid(x,top+0.9,z,false)&&bspPointSolid(x,top-0.5+0.9,z,false))
+    return feetY!==undefined?feetY:0;
+  var lo=bottom,hi=top,found=false;
+  /* varredura grossa pra achar a transição ar->sólido */
+  var prevY=top,prevSolid=bspPointSolid(x,top+0.9,z,false);
+  for(var y=top-0.65;y>=bottom;y-=0.65){
+    var solid=bspPointSolid(x,y+0.9,z,false);
+    if(solid&&!prevSolid){lo=y;hi=prevY;found=true;break}
+    prevY=y;prevSolid=solid;
+  }
+  if(!found)return prevSolid?top:bottom; /* sem chão: bem abaixo */
+  for(var i=0;i<7;i++){
+    var mid=(lo+hi)/2;
+    if(bspPointSolid(x,mid+0.9,z,false))lo=mid;else hi=mid;
+  }
+  return hi;
+}
+function bspGroundCached(x,z){
+  var map=CUSTOM_MAP;
+  if(!map._groundCache)map._groundCache={};
+  var key=Math.round(x*2)+","+Math.round(z*2);
+  if(map._groundCache[key]===undefined)
+    map._groundCache[key]=bspGroundHeight(x,z,3.2);
+  return map._groundCache[key];
+}
+function bspLosClear(ax,az,bx,bz){
+  var map=CUSTOM_MAP;
+  var ya=bspGroundCached(ax,az)+1.45;
+  var yb=bspGroundCached(bx,bz)+1.45;
+  var dist=dist2d(ax,az,bx,bz);
+  var steps=Math.max(2,Math.ceil(dist/0.9));
+  for(var i=1;i<steps;i++){
+    var t=i/steps;
+    if(bspPointSolid(ax+(bx-ax)*t,ya+(yb-ya)*t,az+(bz-az)*t,true))return false;
+  }
+  for(var j=0;j<G.smokes.length;j++){
+    var s=G.smokes[j];
+    if(s.radius>1.2&&segmentPointDist(ax,az,bx,bz,s.x,s.z)<s.radius*0.92)return false;
+  }
+  return true;
+}
+/* textura embutida -> canvas (mip menor no modo Leve) */
+function bspTextureCanvas(map,tex){
+  var level=CFG.qual===0?1:0;
+  while(level<3&&(tex.w>>level)>256)level++;
+  while(level>0&&((tex.w>>level)<8||(tex.h>>level)<8))level--;
+  var w=Math.max(1,tex.w>>level),h=Math.max(1,tex.h>>level);
+  var off=tex.mips[level];
+  if(!off)return null;
+  var dataOff=tex.base+off;
+  var palOff=tex.base+tex.mips[3]+(tex.w>>3)*(tex.h>>3)+2;
+  if(dataOff+w*h>map.buf.byteLength||palOff+768>map.buf.byteLength)return null;
+  var bytes=new Uint8Array(map.buf);
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  var ctx=c.getContext("2d"),img=ctx.createImageData(w,h);
+  var transparent=tex.name[0]==="{";
+  for(var i=0;i<w*h;i++){
+    var idx=bytes[dataOff+i];
+    var po=palOff+idx*3;
+    img.data[i*4]=bytes[po];img.data[i*4+1]=bytes[po+1];img.data[i*4+2]=bytes[po+2];
+    img.data[i*4+3]=(transparent&&idx===255)?0:255;
+  }
+  ctx.putImageData(img,0,0);
+  return c;
+}
+var BSP_SKIP_TEX={sky:1,aaatrigger:1,clip:1,hint:1,skip:1,origin:1,nodraw:1,"{invisible":1};
+function buildCustomMap(){
+  var map=CUSTOM_MAP,def=G.map;
+  def.name=map.name;
+  map.spawnsCT.concat(map.spawnsTR).forEach(function(sp){
+    sp.y=bspGroundHeight(sp.x,sp.z,(sp.y||0)+0.6);
+  });
+  SITE_A={x:map.sites[0].x,z:map.sites[0].z,r:map.sites[0].r};
+  SITE_B={x:map.sites[1].x,z:map.sites[1].z,r:map.sites[1].r};
+  SPAWN_CT={x:map.spawnsCT[0].x,y:map.spawnsCT[0].y,z:map.spawnsCT[0].z,yaw:map.spawnsCT[0].yaw};
+  SPAWN_TR={x:map.spawnsTR[0].x,y:map.spawnsTR[0].y,z:map.spawnsTR[0].z,yaw:map.spawnsTR[0].yaw};
+  scene.background=new THREE.Color(def.sky);
+  var fr=fogRange();
+  scene.fog=new THREE.Fog(def.fog,fr[0],fr[1]);
+  hemiLight=new THREE.HemisphereLight(def.hemiSky,def.hemiGround,0.95);
+  worldGroup.add(hemiLight);
+  sunLight=new THREE.DirectionalLight(def.sun,def.sunI);
+  sunLight.position.set(38,55,18);
+  sunLight.castShadow=(CFG.qual===2);
+  var shSize=CFG.qual===2?(PERF.weakGpu?512:2048):1024;
+  sunLight.shadow.mapSize.set(shSize,shSize);
+  var ext=Math.max(map.bounds.maxX-map.bounds.minX,map.bounds.maxZ-map.bounds.minZ)/2+6;
+  sunLight.shadow.camera.left=-ext;sunLight.shadow.camera.right=ext;
+  sunLight.shadow.camera.top=ext;sunLight.shadow.camera.bottom=-ext;
+  sunLight.shadow.camera.far=220;
+  worldGroup.add(sunLight);worldGroup.add(sunLight.target);
+  applyLightScale();
+  /* materiais por textura (cache no próprio mapa importado) */
+  if(!map._materials){
+    map._materials={};
+    map.textures.forEach(function(tex,idx){
+      if(!tex)return;
+      var lname=tex.name.toLowerCase();
+      if(BSP_SKIP_TEX[lname])return;
+      var canvas=tex.embedded?bspTextureCanvas(map,tex):null;
+      var mat;
+      if(canvas){
+        var t=new THREE.CanvasTexture(canvas);
+        t.wrapS=t.wrapT=THREE.RepeatWrapping;
+        if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;
+        t.anisotropy=CFG.qual===2?4:1;
+        mat=new THREE.MeshLambertMaterial({map:t,vertexColors:true,
+          transparent:tex.name[0]==="{",alphaTest:tex.name[0]==="{"?0.5:0,
+          side:THREE.DoubleSide});
+      }else{
+        /* textura externa (WAD não veio junto): cor plana estável
+           pelo nome, sem quebrar o mapa */
+        var h=0;for(var i=0;i<lname.length;i++)h=(h*31+lname.charCodeAt(i))>>>0;
+        var col=new THREE.Color().setHSL((h%360)/360,0.32,0.42+((h>>8)%20)/100);
+        mat=new THREE.MeshLambertMaterial({color:col,vertexColors:true,side:THREE.DoubleSide});
+      }
+      mat.userData.shared=true; /* vive no CUSTOM_MAP, não no rebuild */
+      map._materials[idx]=mat;
+    });
+  }
+  /* geometria: faces trianguladas, mescladas por textura+quadrante.
+     Fica em cache no mapa importado: remontar a partida não
+     reprocessa o .bsp inteiro. */
+  if(map._geoCache){
+    map._geoCache.forEach(function(item){
+      var mesh=new THREE.Mesh(item.geo,map._materials[item.tex]);
+      mesh.castShadow=(CFG.qual===2);mesh.receiveShadow=true;
+      mesh.matrixAutoUpdate=false;mesh.updateMatrix();
+      worldGroup.add(mesh);
+      shootMeshes.push(mesh);
+    });
+  }else{
+  var dv=map.dv,buckets={},mapBytes=new Uint8Array(map.buf);
+  function bucketFor(texIdx,x,z){
+    var key=texIdx+"|q"+(x<0?0:1)+(z<0?0:1);
+    if(!buckets[key])buckets[key]={tex:texIdx,pos:[],nor:[],uv:[],col:[]};
+    return buckets[key];
+  }
+  var collidable={};
+  bspCollidableModels(map).forEach(function(i){collidable[i]=true});
+  for(var mi=0;mi<map.models.length;mi++){
+    var owner=map.modelOwner[mi];
+    var cls=owner?owner.classname:"";
+    if(cls==="func_bomb_target"||cls.indexOf("trigger")===0)continue;
+    var model=map.models[mi];
+    for(var fi=0;fi<model.numFaces;fi++){
+      var faceIdx=model.firstFace+fi;
+      if(faceIdx>=map.facesN)break;
+      var fb=map.facesOff+faceIdx*20;
+      var planeIdx=dv.getUint16(fb,true),side=dv.getUint16(fb+2,true);
+      var firstEdge=dv.getInt32(fb+4,true),numEdges=dv.getInt16(fb+8,true);
+      var texinfo=dv.getInt16(fb+10,true);
+      if(numEdges<3||texinfo<0||texinfo>=map.texinfoN)continue;
+      var tb=map.texinfoOff+texinfo*40;
+      var sVec=[dv.getFloat32(tb,true),dv.getFloat32(tb+4,true),dv.getFloat32(tb+8,true)];
+      var sOff=dv.getFloat32(tb+12,true);
+      var tVec=[dv.getFloat32(tb+16,true),dv.getFloat32(tb+20,true),dv.getFloat32(tb+24,true)];
+      var tOff=dv.getFloat32(tb+28,true);
+      var miptex=dv.getInt32(tb+32,true);
+      var tex=map.textures[miptex];
+      if(!tex||BSP_SKIP_TEX[tex.name.toLowerCase()])continue;
+      if(!map._materials[miptex])continue;
+      var pb=map.planesOff+planeIdx*20;
+      var nx=dv.getFloat32(pb,true),ny=dv.getFloat32(pb+4,true),nz=dv.getFloat32(pb+8,true);
+      if(side){nx=-nx;ny=-ny;nz=-nz}
+      /* normal no espaço do jogo: (x,y,z) -> (x,z,-y) */
+      var gnx=nx,gny=nz,gnz=-ny;
+      /* vértices da face na ordem das surfedges */
+      var pts=[];
+      for(var e=0;e<numEdges;e++){
+        var se=dv.getInt32(map.surfOff+(firstEdge+e)*4,true);
+        var edgeIdx=Math.abs(se);
+        if(edgeIdx>=map.edgesN)continue;
+        var eb=map.edgesOff+edgeIdx*4;
+        var vIdx=dv.getUint16(eb+(se>=0?0:2),true);
+        var vx=map.verts[vIdx*3]+model.origin[0];
+        var vy=map.verts[vIdx*3+1]+model.origin[1];
+        var vz=map.verts[vIdx*3+2]+model.origin[2];
+        pts.push([vx,vy,vz]);
+      }
+      if(pts.length<3)continue;
+      /* cor do lightmap (média da face) como vertex color:
+         mantém o clima de luz do mapa sem custo de shader */
+      var lr=1,lg=1,lb=1;
+      var lightOfs=dv.getInt32(fb+16,true);
+      var style0=dv.getUint8(fb+12);
+      if(lightOfs>=0&&style0!==255&&map.lightOff+lightOfs+2<map.buf.byteLength){
+        var lo=map.lightOff+lightOfs;
+        var sr=0,sg=0,sb2=0,sn=0;
+        for(var lo2=0;lo2<4;lo2++){
+          var off2=[0,24,72,144][lo2];
+          if(lo+off2+2<map.buf.byteLength){
+            sr+=mapBytes[lo+off2];sg+=mapBytes[lo+off2+1];sb2+=mapBytes[lo+off2+2];sn++;
+          }
+        }
+        if(sn){
+          lr=clamp(sr/sn/200,0.18,1.15);
+          lg=clamp(sg/sn/200,0.18,1.15);
+          lb=clamp(sb2/sn/200,0.18,1.15);
+        }
+      }
+      var c0=pts[0];
+      var gx0=(c0[0]-map.centerX)*BSP_SCALE,gz0=-(c0[1]-map.centerY)*BSP_SCALE;
+      var bucket=bucketFor(miptex,gx0,gz0);
+      var tw=tex.w||64,th=tex.h||64;
+      function pushVert(p){
+        bucket.pos.push((p[0]-map.centerX)*BSP_SCALE,p[2]*BSP_SCALE,-(p[1]-map.centerY)*BSP_SCALE);
+        bucket.nor.push(gnx,gny,gnz);
+        bucket.uv.push(((p[0]*sVec[0]+p[1]*sVec[1]+p[2]*sVec[2])+sOff)/tw,
+                       -(((p[0]*tVec[0]+p[1]*tVec[1]+p[2]*tVec[2])+tOff)/th));
+        bucket.col.push(lr,lg,lb);
+      }
+      for(var tri=1;tri<pts.length-1;tri++){
+        pushVert(pts[0]);pushVert(pts[tri]);pushVert(pts[tri+1]);
+      }
+    }
+  }
+  map._geoCache=[];
+  for(var key in buckets){
+    var b=buckets[key];
+    if(!b.pos.length)continue;
+    var geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.BufferAttribute(new Float32Array(b.pos),3));
+    geo.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(b.nor),3));
+    geo.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(b.uv),2));
+    geo.setAttribute("color",new THREE.BufferAttribute(new Float32Array(b.col),3));
+    geo.userData.shared=true;
+    map._geoCache.push({geo:geo,tex:b.tex});
+    var mesh=new THREE.Mesh(geo,map._materials[b.tex]);
+    mesh.castShadow=(CFG.qual===2);mesh.receiveShadow=true;
+    mesh.matrixAutoUpdate=false;mesh.updateMatrix();
+    worldGroup.add(mesh);
+    shootMeshes.push(mesh);
+  }
+  }
+  /* marcações dos bombs */
+  [[SITE_A,"A"],[SITE_B,"B"]].forEach(function(s){
+    var gy=bspGroundHeight(s[0].x,s[0].z,2);
+    var mark=new THREE.Mesh(new THREE.PlaneGeometry(6,6),
+      new THREE.MeshBasicMaterial({map:siteMarkTex(s[1],"#ff8c1a"),transparent:true,opacity:0.8,depthWrite:false}));
+    mark.rotation.x=-Math.PI/2;mark.position.set(s[0].x,gy+0.04,s[0].z);
+    worldGroup.add(mark);
+  });
+  buildBspNav();
+}
+/* malha de navegação dos bots: amostra o chão numa grade,
+   mantém pontos andáveis e liga vizinhos com visão livre */
+function buildBspNav(){
+  var map=CUSTOM_MAP;
+  if(map._navCache){
+    NODES=map._navCache.nodes;nodeEdges=map._navCache.edges;
+    map.navStep=map._navCache.step;
+    return;
+  }
+  var step=map.navStep=1.9;
+  var nodes=[],index={};
+  var minX=map.bounds.minX+2,maxX=map.bounds.maxX-2;
+  var minZ=map.bounds.minZ+2,maxZ=map.bounds.maxZ-2;
+  function key(ix,iz){return ix+","+iz}
+  for(var gx=minX;gx<=maxX;gx+=step){
+    for(var gz=minZ;gz<=maxZ;gz+=step){
+      /* vários andares no mesmo ponto (túnel embaixo, ponte em
+         cima): testa o chão a partir de alturas diferentes e
+         mantém cada nível andável */
+      var ix=Math.round((gx-minX)/step),iz=Math.round((gz-minZ)/step);
+      var levels=[];
+      [4.5,1.6,-0.6].forEach(function(startY){
+        var gy=bspGroundHeight(gx,gz,startY);
+        if(gy<=-3.6)return; /* buraco/fora do mapa */
+        if(bspPointSolid(gx,gy+0.9,gz,false))return;
+        if(bspPointSolid(gx,gy+1.7,gz,true))return; /* teto baixo demais */
+        for(var li=0;li<levels.length;li++)
+          if(Math.abs(levels[li]-gy)<0.55)return;
+        levels.push(gy);
+        if(!index[key(ix,iz)])index[key(ix,iz)]=[];
+        index[key(ix,iz)].push(nodes.length);
+        nodes.push([gx,gz,gy]);
+      });
+    }
+  }
+  /* garante nós nos spawns e bombs mesmo fora da grade */
+  function ensureNode(x,z){
+    var best=-1,bd=1e9;
+    nodes.forEach(function(n,i){var d=dist2d(x,z,n[0],n[1]);if(d<bd){bd=d;best=i}});
+    if(bd<=step*1.4)return best;
+    /* ponto exato pode estar dentro de caixa/parede: procura
+       um lugar livre em volta pra ancorar a rota */
+    var spots=[[x,z]];
+    for(var r=1.5;r<=6;r+=1.5)
+      for(var a=0;a<8;a++)spots.push([x+Math.cos(a/8*6.283)*r,z+Math.sin(a/8*6.283)*r]);
+    for(var si=0;si<spots.length;si++){
+      var sx=spots[si][0],sz=spots[si][1];
+      var gy=bspGroundCached(sx,sz);
+      if(gy<=-3.6)continue;
+      if(bspPointSolid(sx,gy+0.9,sz,false))continue;
+      nodes.push([sx,sz,gy]);
+      return nodes.length-1;
+    }
+    nodes.push([x,z,bspGroundCached(x,z)]);
+    return nodes.length-1;
+  }
+  map.spawnsCT.forEach(function(s){ensureNode(s.x,s.z)});
+  map.spawnsTR.forEach(function(s){ensureNode(s.x,s.z)});
+  ensureNode(SITE_A.x,SITE_A.z);ensureNode(SITE_B.x,SITE_B.z);
+  NODES=nodes.map(function(n){return[n[0],n[1]]});
+  map.navGround={};
+  nodes.forEach(function(n){map.navGround[n[0].toFixed(1)+","+n[1].toFixed(1)]=n[2]});
+  nodeEdges=NODES.map(function(){return[]});
+  var dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1],[0,0]];
+  for(var i=0;i<nodes.length;i++){
+    var ix2=Math.round((nodes[i][0]-minX)/step),iz2=Math.round((nodes[i][1]-minZ)/step);
+    for(var d=0;d<dirs.length;d++){
+      var cell=index[key(ix2+dirs[d][0],iz2+dirs[d][1])];
+      if(!cell)continue;
+      for(var ci2=0;ci2<cell.length;ci2++){
+        var j=cell[ci2];
+        if(j===i)continue;
+        if(Math.abs(nodes[i][2]-nodes[j][2])>1.1)continue; /* degrau alto demais */
+        var mx=(nodes[i][0]+nodes[j][0])/2,mz=(nodes[i][1]+nodes[j][1])/2;
+        var my=Math.max(nodes[i][2],nodes[j][2]);
+        if(bspPointSolid(mx,my+0.9,mz,false))continue;
+        nodeEdges[i].push(j);
+      }
+    }
+  }
+  /* nós garantidos (spawn/bomb) ligam nos vizinhos próximos */
+  for(var a=0;a<nodes.length;a++){
+    if(nodeEdges[a].length)continue;
+    var near=[];
+    for(var b2=0;b2<nodes.length;b2++){
+      if(b2===a)continue;
+      var dd=dist2d(nodes[a][0],nodes[a][1],nodes[b2][0],nodes[b2][1]);
+      if(dd<step*2.2)near.push([dd,b2]);
+    }
+    near.sort(function(p,q){return p[0]-q[0]});
+    near.slice(0,4).forEach(function(pr){
+      if(bspLosClear(nodes[a][0],nodes[a][1],nodes[pr[1]][0],nodes[pr[1]][1])){
+        nodeEdges[a].push(pr[1]);
+        if(nodeEdges[pr[1]].indexOf(a)<0)nodeEdges[pr[1]].push(a);
+      }
+    });
+  }
+  /* liga componentes separados (porta que a grade não pegou):
+     procura o par de nós mais perto entre componentes e testa
+     o caminho reto amostrado; repete até conectar ou desistir */
+  function segmentWalkable(a,b){
+    var dist=dist2d(nodes[a][0],nodes[a][1],nodes[b][0],nodes[b][1]);
+    var steps=Math.max(2,Math.ceil(dist/0.7));
+    for(var i=1;i<steps;i++){
+      var t=i/steps;
+      var x=nodes[a][0]+(nodes[b][0]-nodes[a][0])*t;
+      var z=nodes[a][1]+(nodes[b][1]-nodes[a][1])*t;
+      var gy=bspGroundCached(x,z);
+      if(gy<=-3.6)return false;
+      if(bspPointSolid(x,gy+0.9,z,false))return false;
+      if(Math.abs(gy-nodes[a][2])>1.6&&Math.abs(gy-nodes[b][2])>1.6)return false;
+    }
+    return true;
+  }
+  for(var bridge=0;bridge<16;bridge++){
+    var comp=new Array(nodes.length).fill(-1),compCount=0;
+    for(var ci=0;ci<nodes.length;ci++){
+      if(comp[ci]>=0)continue;
+      var stack=[ci];comp[ci]=compCount;
+      while(stack.length){
+        var cur=stack.pop();
+        nodeEdges[cur].forEach(function(nb){
+          if(comp[nb]<0){comp[nb]=compCount;stack.push(nb)}
+        });
+      }
+      compCount++;
+    }
+    if(compCount<=1)break;
+    /* maior componente = principal; liga as outras nela */
+    var sizes=new Array(compCount).fill(0);
+    comp.forEach(function(c){sizes[c]++});
+    var main=0;
+    sizes.forEach(function(sz,i){if(sz>sizes[main])main=i});
+    var candidates=[];
+    for(var x1=0;x1<nodes.length;x1++){
+      for(var x2=x1+1;x2<nodes.length;x2++){
+        if(comp[x1]===comp[x2])continue;
+        if(comp[x1]!==main&&comp[x2]!==main&&sizes[comp[x1]]<8&&sizes[comp[x2]]<8)continue;
+        var dd2=dist2d(nodes[x1][0],nodes[x1][1],nodes[x2][0],nodes[x2][1]);
+        if(dd2<12)candidates.push([dd2,x1,x2]);
+      }
+    }
+    if(!candidates.length)break;
+    candidates.sort(function(p,q){return p[0]-q[0]});
+    var linked=false;
+    for(var cand=0;cand<Math.min(candidates.length,60);cand++){
+      var cp=candidates[cand];
+      if(segmentWalkable(cp[1],cp[2])||cp[0]<=3.2){
+        nodeEdges[cp[1]].push(cp[2]);
+        nodeEdges[cp[2]].push(cp[1]);
+        linked=true;break;
+      }
+    }
+    if(!linked)break;
+  }
+  map._navCache={nodes:NODES,edges:nodeEdges,step:step};
+}
+
 /* ---------------- Navegação dos bots ---------------- */
 /* Sem alocar arrays: roda milhares de vezes por segundo na
    percepção dos bots (CPU fraca agradece). */
@@ -1973,6 +2691,7 @@ function segmentHitsBox(ax,az,bx,bz,c,pad){
   return true;
 }
 function losClear(ax,az,bx,bz,minH){
+  if(G.mapId==="custom"&&CUSTOM_MAP)return bspLosClear(ax,az,bx,bz);
   var sMinX=Math.min(ax,bx),sMaxX=Math.max(ax,bx);
   var sMinZ=Math.min(az,bz),sMaxZ=Math.max(az,bz);
   for(var i=0;i<colliders.length;i++){
@@ -2027,6 +2746,7 @@ function findPath(sx,sz,tx,tz){
 }
 /* ---------------- Colisão ---------------- */
 function collideCircle(pos,radius,feetY){
+  if(G.mapId==="custom"&&CUSTOM_MAP){bspCollide(pos,feetY);return}
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
     if(feetY!==undefined&&feetY>=c.h-0.45)continue; /* em cima da caixa */
@@ -2047,6 +2767,7 @@ function collideCircle(pos,radius,feetY){
   pos.x=clamp(pos.x,-44.2,44.2);pos.z=clamp(pos.z,-31.2,31.2);
 }
 function groundHeightAt(x,z,feetY){
+  if(G.mapId==="custom"&&CUSTOM_MAP)return bspGroundHeight(x,z,feetY);
   var g=0;
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
@@ -2132,6 +2853,22 @@ function buildViewModels(){
   vmBox(knife,0.01,-0.05,0.05,0.065,0.075,0.1,skin);
   knife.rotation.z=0.25;knife.position.set(-0.03,-0.02,0.02);
   viewModel.add(knife);vmParts.knife=knife;
+  /* granadas na mão: HE verde-oliva, fumaça cinza com faixa,
+     flash escura com faixa clara — pino e mão segurando */
+  [["he",0x4a5a34,0x2e3a20],["smoke",0x6a7076,0xc7ccd2],["flash",0x2c3138,0xf5a623]].forEach(function(cfg){
+    var g=new THREE.Group();
+    var body=new THREE.Mesh(new THREE.SphereGeometry(0.055,10,8),flatMat(cfg[1]));
+    body.scale.set(1,1.18,1);body.position.set(0,0.01,-0.05);
+    body.matrixAutoUpdate=false;body.updateMatrix();g.add(body);
+    var band=new THREE.Mesh(new THREE.CylinderGeometry(0.057,0.057,0.028,10),flatMat(cfg[2]));
+    band.position.set(0,0.005,-0.05);band.matrixAutoUpdate=false;band.updateMatrix();g.add(band);
+    vmBox(g,0,0.085,-0.05,0.03,0.035,0.03,0x8a929c);          /* espoleta */
+    vmBox(g,0.045,0.1,-0.05,0.05,0.008,0.014,0xb9c0c7);       /* pino */
+    vmBox(g,0.01,-0.075,0.0,0.07,0.075,0.1,skin);             /* mão */
+    vmBox(g,0.045,-0.16,0.09,0.085,0.14,0.095,0x2e3a2e);      /* manga */
+    g.position.set(0.03,-0.02,0.02);
+    viewModel.add(g);vmParts["grenade-"+cfg[0]]=g;
+  });
   /* flash do cano */
   muzzleFlash=new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.22),
     new THREE.MeshBasicMaterial({color:0xffc95e,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
@@ -2141,7 +2878,48 @@ function buildViewModels(){
 function currentWeaponId(){
   if(P.cur==="primary")return P.weapons.primary;
   if(P.cur==="secondary")return P.weapons.secondary;
+  if(P.cur==="grenade"){
+    if(P.prevSlot==="primary"&&P.weapons.primary)return P.weapons.primary;
+    if(P.prevSlot==="knife")return "knife";
+    return P.weapons.secondary;
+  }
   return "knife";
+}
+function grenadeCount(kind){
+  return kind==="he"?P.he:(kind==="smoke"?P.smoke:P.flash);
+}
+function ownedGrenades(){
+  return GRENADE_ORDER.filter(function(k){return grenadeCount(k)>0});
+}
+/* Pega a granada na mão (não joga): tecla 4 cicla entre as que
+   tem no inventário; G/F/V pegam uma específica direto. */
+function equipGrenade(kind){
+  if(!P.alive||(G.mode!=="live"&&G.mode!=="freeze")||G.paused||G.buyOpen)return;
+  var owned=ownedGrenades();
+  if(!owned.length){
+    showCenter("Sem granadas","Compre HE, fumaça ou flash no menu de compra (B).",1.6);
+    tone(300,0.1,0.12,"square");return;
+  }
+  if(kind){
+    if(grenadeCount(kind)<=0){
+      showCenter("Sem "+GRENADE_NAMES[kind],"Você não comprou essa granada neste round.",1.5);
+      tone(300,0.1,0.12,"square");return;
+    }
+    if(P.cur!=="grenade")P.prevSlot=P.cur;
+    P.grenadeSel=kind;
+  }else if(P.cur==="grenade"){
+    var i=owned.indexOf(P.grenadeSel);
+    P.grenadeSel=owned[(i+1)%owned.length];
+  }else{
+    P.prevSlot=P.cur;
+    P.grenadeSel=owned[0];
+  }
+  P.cur="grenade";P.reloading=0;P.spray=0;P.scoped=false;P.ads=false;
+  $("scope").classList.add("hidden");setFov(78);
+  showViewModel("grenade-"+P.grenadeSel);
+  viewModel.position.y=-0.42;
+  tone(920,0.05,0.1,"square");
+  updateHUD();updateTouchGrenadeBtn();
 }
 function showViewModel(id){
   for(var k in vmParts)vmParts[k].visible=(k===id);
@@ -2470,7 +3248,8 @@ function assignRoles(){
   });
 }
 function botObjective(bot){
-  var site=bot.role==="A"?SITE_A:(bot.role==="B"?SITE_B:{x:23,z:0});
+  var site=bot.role==="A"?SITE_A:(bot.role==="B"?SITE_B:
+    (G.mapId==="custom"?{x:(SITE_A.x+SITE_B.x)/2,z:(SITE_A.z+SITE_B.z)/2}:{x:23,z:0}));
   if(G.bomb&&G.bomb.dropped&&bot.team==="TR")return{x:G.bomb.x,z:G.bomb.z};
   if(G.bomb&&G.bomb.planted){
     if(bot.team==="CT")return{x:G.bomb.x+Math.cos(bot.holdAngle)*1.6,z:G.bomb.z+Math.sin(bot.holdAngle)*1.6};
@@ -2522,6 +3301,12 @@ function botBuy(bot){
     if(m>=200&&Math.random()<utilP*0.5){bot.utilFlash=2;m-=200}}
   if(m>=300&&Math.random()<utilP+0.2){bot.utilHE=1;m-=300}
   if(m>=300&&Math.random()<utilP+0.1){bot.utilSmoke=1;m-=300}
+  /* escudo: pesado no full-buy, leve no econômico; quem já tem
+     pesado danificado só completa se sobrar muito crédito */
+  if(bot.armor<25){
+    if(m>=1000&&(bot.primary||m>=1800)&&Math.random()<0.85){bot.armor=50;m-=1000}
+    else if(m>=400&&Math.random()<0.75){bot.armor=25;m-=400}
+  }else if(bot.armor<50&&m>=2200&&Math.random()<0.5){bot.armor=50;m-=1000}
   bot.money=m;
 }
 function syncBotGun(bot){
@@ -2537,9 +3322,15 @@ function resetBotForRound(bot,idx){
   var spawn=bot.team==="CT"?SPAWN_CT:SPAWN_TR;
   var offs=[[-1.6,-2.2],[-1.6,2.2],[1.4,-1.4],[1.4,1.4],[0,0]];
   var o=offs[idx%5];
-  bot.pos.set(spawn.x+o[0]*(bot.team==="CT"?1:-1),0,spawn.z+o[1]);
-  bot.yaw=bot.team==="CT"?Math.PI/2:-Math.PI/2; /* olha pro centro: CT olha -x, TR olha +x */
-  bot.yaw=bot.team==="CT"?-Math.PI/2:Math.PI/2;
+  if(G.mapId==="custom"&&CUSTOM_MAP){
+    var list=bot.team==="CT"?CUSTOM_MAP.spawnsCT:CUSTOM_MAP.spawnsTR;
+    var sp=list.length?list[idx%list.length]:spawn;
+    bot.pos.set(sp.x,sp.y||0,sp.z);
+    bot.yaw=(sp.yaw!=null?sp.yaw:0)+Math.PI; /* yaw do bot é oposto ao da câmera */
+  }else{
+    bot.pos.set(spawn.x+o[0]*(bot.team==="CT"?1:-1),0,spawn.z+o[1]);
+    bot.yaw=bot.team==="CT"?-Math.PI/2:Math.PI/2;
+  }
   bot.hp=100;bot.alive=true;bot.channel=0;bot.seeTimer=0;bot.burst=0;bot.lastSeen=null;
   bot.seenCache=null;bot.perceiveT=rand(0,0.16);
   bot.searchT=0;bot.alertT=0;bot.crouch=0;bot.wantCrouch=false;bot.waitT=0;
@@ -2548,7 +3339,7 @@ function resetBotForRound(bot,idx){
   /* compra no arsenal do Valorant: pistola no round econômico,
      SMG/escopeta no half-buy, rifle/sniper/pesada no full-buy.
      Quem sobreviveu mantém a arma; quem morreu volta de Classic. */
-  bot.armor=0;bot.kit=false;bot.blindT=0;
+  bot.kit=false;bot.blindT=0; /* escudo de quem sobreviveu continua (gasto e tudo) */
   if(!bot.secondary)bot.secondary="classic";
   /* jogador humano online compra sozinho no menu; IA (e humano que
      entrou no meio do round, ainda controlado pela IA) compra aqui */
@@ -2621,7 +3412,7 @@ function applyDamage(target,dmg,attacker,weaponName,isHead){
   if(target==="player"){
     if(!P.alive)return;
     var absorbed=0;
-    if(P.armor>0){absorbed=Math.min(P.armor,dmg*(isHead?0.35:0.5));P.armor-=absorbed}
+    if(P.armor>0){absorbed=Math.min(P.armor,dmg*(isHead?0.5:0.66));P.armor-=absorbed}
     P.hp-=dmg-absorbed;P.tagT=0.38; /* tagging: tomar tiro freia, igual Valorant */
     sfxHurt();showDamageFrom(attacker);
     if(attacker&&attacker.isHuman&&isHost())
@@ -2632,7 +3423,7 @@ function applyDamage(target,dmg,attacker,weaponName,isHead){
   var bot=target;
   if(!bot.alive)return;
   var abs2=0;
-  if(bot.armor>0){abs2=Math.min(bot.armor,dmg*(isHead?0.35:0.5));bot.armor-=abs2}
+  if(bot.armor>0){abs2=Math.min(bot.armor,dmg*(isHead?0.5:0.66));bot.armor-=abs2}
   bot.hp-=dmg-abs2;bot.tagT=0.38;
   spawnPuff(bot.pos.x,1.3,bot.pos.z,0xb03030,0.5,0.35,0.2);
   if(attacker==="player"){showHitmarker(bot.hp<=0);sfxHit(bot.hp<=0)}
@@ -2660,6 +3451,7 @@ function attackerLabel(a){return a==="player"?"Você":(a?a.name:"—")}
 function attackerTeam(a){return a==="player"?G.playerTeam:(a?a.team:"CT")}
 function killBot(bot,attacker,weaponName,isHead){
   bot.hp=0;bot.alive=false;bot.deaths++;bot.deadT=0;
+  if(!bot.absorbed)dropWeaponOnDeath(bot.primary,bot.secondary,bot.ammo,bot.pos.x,bot.pos.z);
   if(attacker==="player"){P.kills++;P.money=Math.min(9000,P.money+200);updateHUD()}
   else if(attacker){attacker.kills++;attacker.money=Math.min(9000,attacker.money+200)}
   addKillfeed(attacker,bot.name,bot.team,weaponName,isHead,bot.id);
@@ -2677,10 +3469,12 @@ function killBot(bot,attacker,weaponName,isHead){
   checkRoundEnd();
 }
 function killPlayer(attacker,weaponName,isHead){
+  if(P.cur==="grenade")P.cur=P.prevSlot;
   P.alive=false;P.deaths++;P.scoped=false;P.ads=false;$("scope").classList.add("hidden");
   input.fire=false;P.reloading=0;P.channel=0;P.channelKind=null;
   addKillfeed(attacker,"Você",G.playerTeam,weaponName,isHead,NET.myId);
   if(isHost())netSendSnapshot();
+  dropWeaponOnDeath(P.weapons.primary,P.weapons.secondary,P.ammo,P.pos.x,P.pos.z);
   if(P.hasBomb&&!(G.bomb&&G.bomb.planted)){P.hasBomb=false;dropBomb(P.pos.x,P.pos.z)}
   /* passa a assistir um aliado vivo em primeira pessoa */
   G.spectate=null;ensureSpectate();
@@ -2824,6 +3618,167 @@ function showDamageFrom(attacker){
     showDamageFrom._t2=setTimeout(function(){d.style.opacity=0},650);
   }
 }
+/* ---------------- Drop de arma ----------------
+   Morreu, a arma principal cai no chão (se não tiver, a
+   secundária) com o pente e a reserva exatos que estavam nela.
+   Passar por cima pega se o slot estiver livre; apertar E (ou
+   USAR no celular) pega trocando pela sua do mesmo tipo, que
+   fica no lugar com a munição dela. Online, o host cria o drop,
+   valida a coleta e sincroniza tudo no snapshot. */
+var dropSeq=1;
+function makeDropMesh(wid){
+  var w=WEAPONS[wid];
+  var g=new THREE.Group();
+  var bodyCol={Pistolas:0x33383f,SMGs:0x2c3138,Escopetas:0x5a4630,Rifles:0x3a2e2a,Snipers:0x4a3a2c,Pesadas:0x2a2e34}[w.cat]||0x33383f;
+  var len=w.cat==="Pistolas"?0.34:(w.cat==="Snipers"?0.95:(w.cat==="SMGs"?0.55:0.78));
+  function part(x,y,z,ww,hh,dd,color){
+    var m=new THREE.Mesh(new THREE.BoxGeometry(ww,hh,dd),flatMat(color));
+    m.position.set(x,y,z);g.add(m);return m;
+  }
+  part(0,0.07,0,0.07,0.1,len,bodyCol);                       /* corpo */
+  part(0,0.09,-len*0.62,0.035,0.04,len*0.35,0x171a1e);      /* cano */
+  if(w.cat!=="Pistolas"){
+    part(0,0.05,len*0.42,0.06,0.09,0.22,0x23272c);          /* coronha */
+    part(0,0.02,-len*0.1,0.045,0.14,0.07,0x3a4048);        /* carregador */
+  }else part(0,0.02,len*0.14,0.055,0.13,0.07,0x23272c);    /* empunhadura */
+  if(w.scopeZoom)part(0,0.16,-len*0.15,0.05,0.05,0.22,0x15181c); /* luneta */
+  /* anel luminoso no chão pra enxergar o drop de longe */
+  var ring=new THREE.Mesh(new THREE.RingGeometry(0.42,0.55,24),
+    new THREE.MeshBasicMaterial({color:0x5db0ff,transparent:true,opacity:0.75,side:THREE.DoubleSide,depthWrite:false}));
+  ring.rotation.x=-Math.PI/2;ring.position.y=0.03;g.add(ring);
+  g.userData.ring=ring;g.userData.body=g.children[0];
+  g.rotation.y=rand(0,6.28);
+  return g;
+}
+function spawnDrop(wid,mag,reserve,x,z){
+  if(!WEAPONS[wid]||wid==="knife")return null;
+  var y=groundHeightAt(x,z,1.2);
+  var mesh=makeDropMesh(wid);
+  mesh.position.set(x,y,z);scene.add(mesh);
+  var drop={id:"d"+(dropSeq++),wid:wid,mag:mag,reserve:reserve,x:x,z:z,y:y,mesh:mesh,slot:WEAPONS[wid].slot};
+  G.drops.push(drop);
+  return drop;
+}
+function removeDrop(drop){
+  scene.remove(drop.mesh);
+  drop.mesh.traverse(function(o){
+    if(o.geometry)o.geometry.dispose();
+    if(o.material&&!(o.material.userData&&o.material.userData.shared))o.material.dispose();
+  });
+  G.drops=G.drops.filter(function(d){return d!==drop});
+}
+function clearDrops(){
+  G.drops.slice().forEach(removeDrop);
+  G.drops=[];
+}
+/* quem morreu solta a principal; sem principal, a secundária */
+function dropWeaponOnDeath(primary,secondary,ammo,x,z){
+  var wid=primary||secondary;
+  if(!wid||wid==="knife")return;
+  var a=(ammo&&ammo[wid])||{mag:WEAPONS[wid].mag,reserve:WEAPONS[wid].reserve};
+  spawnDrop(wid,a.mag,a.reserve,x,z);
+  if(isHost())netSendSnapshot();
+}
+function nearestDrop(x,z,maxDist){
+  var best=null,bd=maxDist;
+  G.drops.forEach(function(d){
+    var dist=dist2d(x,z,d.x,d.z);
+    if(dist<bd){bd=dist;best=d}
+  });
+  return best;
+}
+/* Aplica a coleta num dono (jogador local ou entidade no host).
+   Troca: a arma atual do mesmo slot fica no lugar do drop. */
+function applyPickup(owner,drop){
+  var slot=drop.slot;
+  var curWid=slot==="primary"?owner.primary:owner.secondary;
+  var curAmmo=curWid&&owner.ammo?owner.ammo[curWid]:null;
+  var x=drop.x,z=drop.z;
+  removeDrop(drop);
+  if(slot==="primary")owner.primary=drop.wid;else owner.secondary=drop.wid;
+  owner.ammo[drop.wid]={mag:drop.mag,reserve:drop.reserve};
+  if(curWid&&curWid!==drop.wid)
+    spawnDrop(curWid,curAmmo?curAmmo.mag:WEAPONS[curWid].mag,
+      curAmmo?curAmmo.reserve:WEAPONS[curWid].reserve,x,z);
+  return drop.wid;
+}
+function playerPickup(drop){
+  if(!drop||!P.alive||G.mode!=="live")return false;
+  if(isGuest()){
+    if(G.time-(P.pickupCd||0)<0.5)return false;
+    P.pickupCd=G.time;
+    netSend({t:"pickup",id:drop.id});return true;
+  }
+  var owner={primary:P.weapons.primary,secondary:P.weapons.secondary,ammo:P.ammo};
+  var wid=applyPickup(owner,drop);
+  P.weapons.primary=owner.primary;P.weapons.secondary=owner.secondary;
+  if(P.cur!=="grenade"){
+    P.cur=WEAPONS[wid].slot;P.prevSlot=P.cur;
+    P.reloading=0;P.spray=0;P.scoped=false;P.ads=false;
+    $("scope").classList.add("hidden");setFov(78);
+    showViewModel(wid);viewModel.position.y=-0.42;
+  }
+  tone(1050,0.07,0.13,"sine");
+  showCenter("Pegou "+WEAPONS[wid].name,"Pente "+P.ammo[wid].mag+" · reserva "+P.ammo[wid].reserve,1.6);
+  updateHUD();
+  if(isHost())netSendSnapshot();
+  return true;
+}
+function tryPickupKey(){
+  if(!P.alive||G.mode!=="live"||G.paused||G.buyOpen)return;
+  var drop=nearestDrop(P.pos.x,P.pos.z,2.3);
+  if(drop)playerPickup(drop);
+}
+/* passar por cima: pega sozinho só se o slot estiver livre
+   (não troca sua arma sem você pedir no E) */
+function autoPickupCheck(){
+  if(!P.alive||G.mode!=="live"||G.paused)return;
+  var drop=nearestDrop(P.pos.x,P.pos.z,1.15);
+  if(!drop)return;
+  var occupied=drop.slot==="primary"?P.weapons.primary:null;
+  if(drop.slot==="primary"&&!occupied)playerPickup(drop);
+}
+function updateDrops(dt){
+  for(var i=0;i<G.drops.length;i++){
+    var d=G.drops[i];
+    var ring=d.mesh.userData.ring;
+    if(ring){
+      var s=1+Math.sin(G.time*3.2+i)*0.12;
+      ring.scale.set(s,s,1);
+      ring.material.opacity=0.55+Math.sin(G.time*3.2+i)*0.25;
+    }
+    d.mesh.rotation.y+=dt*0.7;
+  }
+  /* prompt de coleta perto de um drop */
+  var el=$("pickupPrompt");
+  if(!el)return;
+  var near=(P.alive&&G.mode==="live"&&!G.buyOpen&&!G.paused)?nearestDrop(P.pos.x,P.pos.z,2.3):null;
+  if(near){
+    var w=WEAPONS[near.wid];
+    var cur=near.slot==="primary"?P.weapons.primary:P.weapons.secondary;
+    var html="<b>"+(isTouch?"USAR":"E")+"</b> Pegar <b>"+escapeHtml(w.name)+"</b> ("+near.mag+"/"+near.reserve+")"+
+      (cur&&cur!==near.wid?" · troca pela sua "+escapeHtml(WEAPONS[cur].name):"");
+    if(el._lastHtml!==html){el._lastHtml=html;el.innerHTML=html}
+    el.classList.remove("hidden");
+  }else{
+    el._lastHtml="";el.classList.add("hidden");
+  }
+}
+/* convidado: drops vêm do snapshot do host */
+function syncDrops(list){
+  var seen={};
+  (list||[]).forEach(function(dd){
+    seen[dd.id]=true;
+    var found=null;
+    G.drops.forEach(function(d){if(d.id===dd.id)found=d});
+    if(!found){
+      var drop=spawnDrop(dd.wid,dd.mag,dd.reserve,dd.x,dd.z);
+      if(drop)drop.id=dd.id;
+    }else{found.mag=dd.mag;found.reserve=dd.reserve}
+  });
+  G.drops.slice().forEach(function(d){if(!seen[d.id])removeDrop(d)});
+}
+
 /* ---------------- Bomba ---------------- */
 function makeBombMesh(){
   var g=new THREE.Group();
@@ -2883,22 +3838,27 @@ function explodeBomb(){
   endRound("TR","A bomba explodiu!");
 }
 function inSite(x,z){
-  if(dist2d(x,z,SITE_A.x,SITE_A.z)<7.5)return"A";
-  if(dist2d(x,z,SITE_B.x,SITE_B.z)<7.5)return"B";
+  if(dist2d(x,z,SITE_A.x,SITE_A.z)<(SITE_A.r||7.5))return"A";
+  if(dist2d(x,z,SITE_B.x,SITE_B.z)<(SITE_B.r||7.5))return"B";
   return null;
 }
 /* ---------------- Granadas e fumaça ---------------- */
-function throwGrenade(kind,from,dir,thrower){
+function throwGrenade(kind,from,dir,thrower,underhand){
   /* host avisa os convidados (menos quem jogou, que já viu a sua) */
   if(isHost()&&thrower!=="remote"){
-    netBroadcastEvent({kind:"throw",grenade:kind,
+    netBroadcastEvent({kind:"throw",grenade:kind,underhand:!!underhand,
       from:[from.x,from.y,from.z],dir:[dir.x,dir.y,dir.z]},
       thrower&&thrower.isHuman?thrower.id:null);
   }
   var mesh=new THREE.Mesh(new THREE.SphereGeometry(0.09,8,6),
     flatMat(kind==="he"?0x3a4a2e:(kind==="flash"?0x2c3138:0x6a7076)));
   mesh.position.copy(from);scene.add(mesh);
-  G.grenades.push({kind:kind,mesh:mesh,vel:dir.clone().multiplyScalar(17).add(new THREE.Vector3(0,4.5,0)),
+  /* clique esquerdo: arremesso forte. Botão direito: curto, por
+     baixo (pouca força e quase sem arco) pra dropar na esquina. */
+  var vel=underhand
+    ?dir.clone().multiplyScalar(6.5).add(new THREE.Vector3(0,1.6,0))
+    :dir.clone().multiplyScalar(17).add(new THREE.Vector3(0,4.5,0));
+  G.grenades.push({kind:kind,mesh:mesh,vel:vel,
     fuse:kind==="he"?1.6:(kind==="flash"?1.35:1.1),thrower:thrower});
 }
 /* Flash-bang: cega quem estiver olhando pra explosão (aliado
@@ -2973,8 +3933,16 @@ function updateGrenades(dt){
     g.vel.y-=19*dt;
     g.mesh.position.addScaledVector(g.vel,dt);
     var p=g.mesh.position;
-    if(p.y<0.1){p.y=0.1;g.vel.y*=-0.42;g.vel.x*=0.72;g.vel.z*=0.72}
+    var floorY=(G.mapId==="custom"&&CUSTOM_MAP)?bspGroundHeight(p.x,p.z,p.y+0.5)+0.1:0.1;
+    if(p.y<floorY){p.y=floorY;g.vel.y*=-0.42;g.vel.x*=0.72;g.vel.z*=0.72}
     /* ricochete simples em paredes */
+    if(G.mapId==="custom"&&CUSTOM_MAP&&bspPointSolid(p.x,p.y,p.z,true)){
+      /* empurra pra fora pelo eixo que liberar primeiro */
+      if(!bspPointSolid(p.x-g.vel.x*dt*2,p.y,p.z,true))g.vel.x*=-0.5;
+      else if(!bspPointSolid(p.x,p.y,p.z-g.vel.z*dt*2,true))g.vel.z*=-0.5;
+      else{g.vel.x*=-0.5;g.vel.z*=-0.5}
+      p.x+=g.vel.x*dt*2;p.z+=g.vel.z*dt*2;
+    }
     for(var j=0;j<colliders.length;j++){
       var c=colliders[j];
       if(p.y<c.h&&Math.abs(p.x-c.x)<c.w/2+0.1&&Math.abs(p.z-c.z)<c.d/2+0.1){
@@ -3012,6 +3980,8 @@ function playerSpeedFactor(){
 }
 function tryPlayerShoot(now,alt){
   if(!P.alive||G.mode!=="live"||G.paused||G.buyOpen)return;
+  if(P.cur==="grenade"){throwHeldGrenade(!!alt);return}
+  if(P.throwLock)return; /* segurando o clique depois de jogar a granada */
   var wid=currentWeaponId(),w=WEAPONS[wid];
   /* cadência da arma; ADS atira a ~90% (Warden 92%) e Ares/Odin
      aceleram enquanto o gatilho fica apertado (spin-up) */
@@ -3141,7 +4111,7 @@ function knifeSwing(heavy){
   if(best)applyDamage(best,heavy?75:50,"player","Faca",false);
 }
 function startReload(){
-  if(!P.alive)return;
+  if(!P.alive||P.cur==="grenade")return;
   var wid=currentWeaponId(),w=WEAPONS[wid];
   if(wid==="knife"||P.reloading>0)return;
   var ammo=P.ammo[wid];
@@ -3160,7 +4130,7 @@ function switchWeapon(slot){
   if(!P.alive)return; /* morto, a arma na tela é a do bot assistido */
   if(slot==="primary"&&!P.weapons.primary)return;
   if(P.cur===slot)return;
-  P.cur=slot;P.reloading=0;P.spray=0;P.scoped=false;P.ads=false;
+  P.cur=slot;P.prevSlot=slot;P.reloading=0;P.spray=0;P.scoped=false;P.ads=false;
   $("scope").classList.add("hidden");setFov(78);
   showViewModel(currentWeaponId());
   viewModel.position.y=-0.42;
@@ -3246,7 +4216,7 @@ function botShoot(bot,seen,dt){
   if(ammo&&ammo.mag<=0){startBotReload(bot);bot.shootCd=0.25;return}
   var tx=seen.target==="player"?P.pos.x:seen.target.pos.x;
   var tz=seen.target==="player"?P.pos.z:seen.target.pos.z;
-  var ty=seen.target==="player"?(P.pos.y+(input.crouch?1.0:1.35)):1.3-(seen.target.crouch||0)*0.25;
+  var ty=seen.target==="player"?(P.pos.y+(input.crouch?1.0:1.35)):((seen.target.pos.y||0)+1.3-(seen.target.crouch||0)*0.25);
   if(bot.burst===0) /* burst por categoria: sniper/escopeta 1 tiro,
      semiautomática tap curto, SMG/pesada spray longo */
     bot.burstLen=(w.cat==="Snipers"||w.cat==="Escopetas")?1:
@@ -3275,7 +4245,7 @@ function botShoot(bot,seen,dt){
   if(bot===sb){vol=0.5;pan=0;distToPlayer=0} /* o tiro é "seu" na visão dele */
   sfxShot(w.kind,vol,pan,distToPlayer);
   alertBotsFromShot(bot.pos.x,bot.pos.z,bot.team,w);
-  var from=new THREE.Vector3(bot.pos.x+Math.sin(bot.yaw)*0.62,1.44-(bot.crouch||0)*0.22,bot.pos.z+Math.cos(bot.yaw)*0.62);
+  var from=new THREE.Vector3(bot.pos.x+Math.sin(bot.yaw)*0.62,(bot.pos.y||0)+1.44-(bot.crouch||0)*0.22,bot.pos.z+Math.cos(bot.yaw)*0.62);
   bot.group.userData.gun.position.z=0.28; /* coice visual */
   if(bot===sb){
     /* flash e coice na arma em 1ª pessoa, igual ao seu tiro */
@@ -3414,7 +4384,7 @@ function botThrowUtil(bot,kind,tx,tz){
   bot.utilCd=rand(7,12);
   var dx=tx-bot.pos.x,dz=tz-bot.pos.z,d=Math.max(1,Math.sqrt(dx*dx+dz*dz));
   var dir=new THREE.Vector3(dx/d,clamp(d/42,0.16,0.5),dz/d).normalize();
-  var from=new THREE.Vector3(bot.pos.x,1.55,bot.pos.z);
+  var from=new THREE.Vector3(bot.pos.x,(bot.pos.y||0)+1.55,bot.pos.z);
   bot.holdYaw=Math.atan2(dx,dz);bot.yaw=bot.holdYaw;
   throwGrenade(kind,from,dir,bot);
   if(bot===G.spectate&&!P.alive){viewModel.rotation.x=-0.9;updateHUD()}
@@ -3426,7 +4396,7 @@ function updateBot(bot,dt){
   if(!bot.alive){
     bot.deadT+=dt;
     bot.group.rotation.x=Math.min(Math.PI/2,bot.deadT*4);
-    bot.group.position.y=Math.max(-0.25,-bot.deadT*0.12);
+    bot.group.position.y=(bot.pos.y||0)+Math.max(-0.25,-bot.deadT*0.12);
     if(bot.deadT>4)bot.group.visible=false;
     return;
   }
@@ -3443,7 +4413,21 @@ function updateBot(bot,dt){
     }
   }
   bot.thinkT-=dt;
-  if(bot.thinkT<=0){bot.thinkT=0.45;botThink(bot)}
+  if(bot.thinkT<=0){
+    bot.thinkT=0.45;botThink(bot);
+    /* bot pega arma caída: principal se estiver sem, ou
+       secundária melhor que a Classic — com a munição do drop */
+    if(G.mode==="live"&&G.drops.length){
+      var bd=nearestDrop(bot.pos.x,bot.pos.z,1.6);
+      if(bd&&((bd.slot==="primary"&&!bot.primary)||
+              (bd.slot==="secondary"&&bot.secondary==="classic"&&bd.wid!=="classic"))){
+        var wid2=applyPickup(bot,bd);
+        bot.weapon=wid2;syncBotGun(bot);
+        if(bot===G.spectate&&!P.alive){syncSpectateVisuals();updateHUD()}
+        if(isHost())netSendSnapshot();
+      }
+    }
+  }
   /* destrava: andando mas sem sair do lugar, pula o waypoint */
   bot.stuckT+=dt;
   if(bot.stuckT>1.1){
@@ -3528,8 +4512,8 @@ function updateBot(bot,dt){
       collideCircle(bot.pos,0.42,0);
     }
     bot.wantCrouch=bot.crouchPref&&seen.dist>17&&!moving;
-    var targetY=seen.target==="player"?(P.pos.y+(input.crouch?1.0:1.35)):1.3-(seen.target.crouch||0)*0.25;
-    desiredPitch=clamp(Math.atan2(targetY-1.5,Math.max(1,seen.dist)),-0.6,0.6);
+    var targetY=seen.target==="player"?(P.pos.y+(input.crouch?1.0:1.35)):((seen.target.pos.y||0)+1.3-(seen.target.crouch||0)*0.25);
+    desiredPitch=clamp(Math.atan2(targetY-((bot.pos.y||0)+1.5),Math.max(1,seen.dist)),-0.6,0.6);
     var reaction=diff.reaction*(0.8+seen.dist/65)/bot.skill;
     if(bot.seeTimer>reaction&&Math.abs(angDiff)<0.4)botShoot(bot,seen,dt);
     bot.channel=0;
@@ -3632,7 +4616,7 @@ function animateBot(bot,dt,moving,aiming){
   u.gun.rotation.x=moving?Math.sin(bot.walkPhase)*0.03:0;
   bot.crouch=lerp(bot.crouch||0,bot.wantCrouch?1:0,Math.min(1,dt*7));
   bot.group.scale.set(u.baseScale,u.baseScale*(1-bot.crouch*0.17),u.baseScale);
-  bot.group.position.set(bot.pos.x,moving?Math.abs(Math.sin(bot.walkPhase))*0.045:0,bot.pos.z);
+  bot.group.position.set(bot.pos.x,(bot.pos.y||0)+(moving?Math.abs(Math.sin(bot.walkPhase))*0.045:0),bot.pos.z);
   bot.group.rotation.y=bot.yaw;
   /* contorno do inimigo só muda em spawn/morte/troca de opção:
      applyEnemyOutline() é chamado nesses eventos, não por frame */
@@ -3660,6 +4644,7 @@ function botFollowPath(bot,dt){
   if(bot.hp<35)sp*=0.94;
   bot.pos.x+=Math.sin(bot.yaw)*sp*dt;
   bot.pos.z+=Math.cos(bot.yaw)*sp*dt;
+  if(G.mapId==="custom")bot.pos.y=groundHeightAt(bot.pos.x,bot.pos.z,(bot.pos.y||0)+0.6);
   return true;
 }
 function botChannel(bot,dt){
@@ -3738,12 +4723,14 @@ function startRound(){
   if(bombMesh){scene.remove(bombMesh);bombMesh=null}
   G.grenades.forEach(function(g){scene.remove(g.mesh)});G.grenades=[];
   G.smokes.forEach(function(s){scene.remove(s.group)});G.smokes=[];
+  clearDrops();
   assignRoles();
   /* jogador */
   var spawn=G.playerTeam==="CT"?SPAWN_CT:SPAWN_TR;
-  P.pos=new THREE.Vector3(spawn.x,0,spawn.z);
-  P.yaw=G.playerTeam==="CT"?Math.PI/2:-Math.PI/2;P.pitch=0;P.vy=0;
-  P.hp=100;P.alive=true;P.channel=0;P.channelKind=null;P.spray=0;P.reloading=0;P.scoped=false;P.ads=false;P.flashT=0;P.armor=0;P.landT=0;P.tagT=0;P.recoilAccum=0;P.velX=0;P.velZ=0;
+  P.pos=new THREE.Vector3(spawn.x,spawn.y||0,spawn.z);
+  P.yaw=spawn.yaw!=null?spawn.yaw:(G.playerTeam==="CT"?Math.PI/2:-Math.PI/2);P.pitch=0;P.vy=0;
+  P.hp=100;P.alive=true;P.channel=0;P.channelKind=null;P.spray=0;P.reloading=0;P.scoped=false;P.ads=false;P.flashT=0;P.landT=0;P.tagT=0;P.recoilAccum=0;P.velX=0;P.velZ=0;
+  if(P.cur==="grenade")P.cur=P.prevSlot;
   if(!P.weapons.primary&&P.cur==="primary")P.cur="secondary";
   if(P.deaths>0&&!P.alive)P.weapons.primary=null;
   P.ammo={};
@@ -3875,11 +4862,19 @@ function updateHUD(){
   var hp=sb?sb.hp:P.hp;
   $("hp").textContent=Math.max(0,Math.ceil(hp));
   $("hpBox").className="stat"+(hp<=30?" low":"");
+  var shield=sb?sb.armor:P.armor;
+  $("shield").textContent=Math.max(0,Math.ceil(shield));
+  $("shieldBox").className="stat"+(shield>0?"":" empty");
   $("money").textContent=P.money;
   var wid=sb?sb.weapon:currentWeaponId(),w=WEAPONS[wid];
   var reloading=sb?sb.reloading>0:P.reloading>0;
-  $("weaponName").textContent=w.name+((sb?sb.hasBomb:P.hasBomb)?"  ·  C4 NA MOCHILA":"")+(reloading?"  ·  RECARREGANDO":"");
-  if(wid==="knife"){$("ammo").innerHTML="—";$("ammo").className=""}
+  var holdingGrenade=!sb&&P.cur==="grenade";
+  $("weaponName").textContent=(holdingGrenade?GRENADE_NAMES[P.grenadeSel]:w.name)+((sb?sb.hasBomb:P.hasBomb)?"  ·  C4 NA MOCHILA":"")+(reloading?"  ·  RECARREGANDO":"");
+  if(holdingGrenade){
+    var gCount=P.grenadeSel==="he"?P.he:(P.grenadeSel==="smoke"?P.smoke:P.flash);
+    $("ammo").innerHTML="×"+gCount+' <span class="reserve">na mão</span>';$("ammo").className="";
+  }
+  else if(wid==="knife"){$("ammo").innerHTML="—";$("ammo").className=""}
   else{
     var a=(sb?sb.ammo[wid]:P.ammo[wid])||{mag:0,reserve:0};
     $("ammo").innerHTML=a.mag+' <span class="reserve">/ '+a.reserve+"</span>";
@@ -3893,9 +4888,10 @@ function updateHUD(){
   if(primary)inv+='<span class="inv'+(cur==="primary"?" on":"")+'">1 '+WEAPONS[primary].name+"</span>";
   if(secondary)inv+='<span class="inv'+(cur==="secondary"?" on":"")+'">2 '+WEAPONS[secondary].name+"</span>";
   inv+='<span class="inv'+(cur==="knife"?" on":"")+'">3 Faca</span>';
-  if(he>0)inv+='<span class="inv">G HE ×'+he+"</span>";
-  if(smoke>0)inv+='<span class="inv">F Fumaça ×'+smoke+"</span>";
-  if(flashN>0)inv+='<span class="inv">4 Flash ×'+flashN+"</span>";
+  var selGrenade=(!sb&&P.cur==="grenade")?P.grenadeSel:null;
+  if(he>0)inv+='<span class="inv'+(selGrenade==="he"?" on":"")+'">4 HE ×'+he+"</span>";
+  if(smoke>0)inv+='<span class="inv'+(selGrenade==="smoke"?" on":"")+'">4 Fumaça ×'+smoke+"</span>";
+  if(flashN>0)inv+='<span class="inv'+(selGrenade==="flash"?" on":"")+'">4 Flash ×'+flashN+"</span>";
   $("invRow").innerHTML=inv;
   /* barra superior de espectador */
   var bar=$("spectateBar");
@@ -3916,6 +4912,7 @@ function updateHUD(){
             :"Aperte <b>Espaço</b> pra assumir o lugar dele · <b>Clique</b> troca de aliado")));
   }
   if(G.buyOpen)renderBuy();
+  if(typeof updateTouchGrenadeBtn==="function")updateTouchGrenadeBtn();
 }
 var centerTimer=null;
 function showCenter(big,sub,dur){
@@ -3927,6 +4924,13 @@ function showCenter(big,sub,dur){
 }
 function placeName(x,z){
   var p=G.map.places;
+  if(G.mapId==="custom"){
+    if(dist2d(x,z,SITE_A.x,SITE_A.z)<9)return p.siteA;
+    if(dist2d(x,z,SITE_B.x,SITE_B.z)<9)return p.siteB;
+    if(dist2d(x,z,SPAWN_CT.x,SPAWN_CT.z)<9)return p.spawnCT;
+    if(dist2d(x,z,SPAWN_TR.x,SPAWN_TR.z)<9)return p.spawnTR;
+    return G.map.name;
+  }
   if(dist2d(x,z,SITE_A.x,SITE_A.z)<8.5)return p.siteA;
   if(dist2d(x,z,SITE_B.x,SITE_B.z)<8.5)return p.siteB;
   if(x<-33)return G.playerTeam==="TR"?p.spawnTR:p.spawnTR;
@@ -3940,18 +4944,30 @@ var radarBg=null;
 function drawRadar(){
   var cv=$("radar"),ctx=cv.getContext("2d");
   var W=cv.width,H=cv.height;
-  function mx(x){return (x+47)/94*W}
-  function mz(z){return (z+34)/68*H}
+  var rb=(G.mapId==="custom"&&CUSTOM_MAP)?CUSTOM_MAP.bounds:{minX:-47,maxX:47,minZ:-34,maxZ:34};
+  function mx(x){return (x-rb.minX)/(rb.maxX-rb.minX)*W}
+  function mz(z){return (z-rb.minZ)/(rb.maxZ-rb.minZ)*H}
   /* fundo (paredes + A/B) é estático: desenha uma vez por mapa */
   if(!radarBg){
     radarBg=document.createElement("canvas");radarBg.width=W;radarBg.height=H;
     var bg=radarBg.getContext("2d");
     bg.fillStyle="rgba(10,18,12,0.92)";bg.fillRect(0,0,W,H);
-    bg.fillStyle="rgba(140,170,140,0.5)";
-    colliders.forEach(function(c){
-      if(c.h<2.5)return;
-      bg.fillRect(mx(c.x-c.w/2),mz(c.z-c.d/2),c.w/94*W,c.d/68*H);
-    });
+    if(G.mapId==="custom"&&CUSTOM_MAP&&CUSTOM_MAP.minimapImg){
+      /* minimapa .bmp importado como fundo do radar */
+      bg.drawImage(CUSTOM_MAP.minimapImg,0,0,W,H);
+      bg.fillStyle="rgba(10,18,12,0.25)";bg.fillRect(0,0,W,H);
+    }else if(G.mapId==="custom"&&CUSTOM_MAP){
+      /* sem .bmp: desenha as áreas andáveis amostradas do .bsp */
+      bg.fillStyle="rgba(140,170,140,0.55)";
+      var cellW=W/(rb.maxX-rb.minX)*CUSTOM_MAP.navStep,cellH=H/(rb.maxZ-rb.minZ)*CUSTOM_MAP.navStep;
+      NODES.forEach(function(n){bg.fillRect(mx(n[0])-cellW/2,mz(n[1])-cellH/2,cellW,cellH)});
+    }else{
+      bg.fillStyle="rgba(140,170,140,0.5)";
+      colliders.forEach(function(c){
+        if(c.h<2.5)return;
+        bg.fillRect(mx(c.x-c.w/2),mz(c.z-c.d/2),c.w/94*W,c.d/68*H);
+      });
+    }
     bg.font="900 17px Arial";bg.textAlign="center";
     bg.fillStyle="#ffb62e";
     bg.fillText("A",mx(SITE_A.x),mz(SITE_A.z)+6);
@@ -3986,10 +5002,23 @@ function drawRadar(){
    cada uma, e dos itens originais só HE, fumaça e flash-bang.
    Preços em créditos, como no Valorant. */
 var UTIL_ITEMS=[
-  {id:"he",label:"Granada HE",desc:"Tecla G · dano em área, até 95 de perto",price:300,max:1},
-  {id:"smoke",label:"Fumaça",desc:"Tecla F · bloqueia a visão por 16s",price:300,max:1},
-  {id:"flash",label:"Flash-Bang",desc:"Tecla 4 ou V · cega quem olhar pra explosão",price:200,max:2}
+  {id:"he",label:"Granada HE",desc:"Tecla 4 cicla até ela (ou G pega na mão) · clique joga · dano em área, até 95 de perto",price:300,max:1},
+  {id:"smoke",label:"Fumaça",desc:"Tecla 4 cicla até ela (ou F pega na mão) · bloqueia a visão por 16s",price:300,max:1},
+  {id:"flash",label:"Flash-Bang",desc:"Tecla 4 cicla até ela (ou V pega na mão) · cega quem olhar pra explosão",price:200,max:2}
 ];
+/* Escudos estilo Valorant: leve 400 = 25, pesado 1000 = 50.
+   O escudo absorve 66% do dano no corpo (50% na cabeça) antes
+   da vida e continua no round seguinte se você sobreviver. */
+var SHIELD_ITEMS=[
+  {id:"shieldLight",label:"Escudo Leve",desc:"+25 de escudo · absorve o dano antes da vida",price:400,shield:25},
+  {id:"shieldHeavy",label:"Escudo Pesado",desc:"50 de escudo · absorve o dano antes da vida",price:1000,shield:50}
+];
+function shieldBuyState(item,armor){
+  /* retorna "owned" (já tem igual/maior), "blocked" (menor por
+     cima de maior não faz sentido) ou "ok" */
+  if(armor>=item.shield)return (item.shield>=50||armor===item.shield)?"owned":"blocked";
+  return "ok";
+}
 var buyVisible=[];
 /* Mesmo breakpoint do CSS da compra: assim JS e layout nunca
    discordam (antes, celular deitado com mais de 900px de largura
@@ -4017,7 +5046,7 @@ function updateBuyHint(){
 }
 function buySignature(){
   return [P.money,P.weapons.primary,P.weapons.secondary,P.he,P.smoke,P.flash,
-    G.round].join("|");
+    Math.round(P.armor),G.round].join("|");
 }
 function setBuyTabSel(cat){
   buyCatSel=cat;
@@ -4082,6 +5111,7 @@ function renderBuy(force){
   if(P.he)chips+='<span class="loadChip">HE <b>×'+P.he+"</b></span>";
   if(P.smoke)chips+='<span class="loadChip">Fumaça <b>×'+P.smoke+"</b></span>";
   if(P.flash)chips+='<span class="loadChip">Flash <b>×'+P.flash+"</b></span>";
+  if(P.armor>0)chips+='<span class="loadChip">Escudo <b>'+Math.ceil(P.armor)+"</b></span>";
   if(P.hasBomb)chips+='<span class="loadChip"><b>C4 com você</b></span>';
   $("buyLoadout").innerHTML=chips;
   updateBuyTimer();updateBuyHint();
@@ -4110,13 +5140,28 @@ function renderBuy(force){
   BUY_CATS.forEach(function(cat){
     var sec=document.createElement("div");sec.className="buyCat";
     sec.dataset.cat=cat;
-    var total=cat==="Utilitários"?UTIL_ITEMS.length:
-      WEAPON_ORDER.filter(function(id){return WEAPONS[id].cat===cat}).length;
+    var total=cat==="Utilitários"?UTIL_ITEMS.length:(cat==="Escudos"?SHIELD_ITEMS.length:
+      WEAPON_ORDER.filter(function(id){return WEAPONS[id].cat===cat}).length);
     var h=document.createElement("h3");
     h.innerHTML=cat+' <span class="catCount">'+total+(total===1?" item":" itens")+"</span>";
     sec.appendChild(h);
     var list=document.createElement("div");list.className="buyGrid";sec.appendChild(list);
-    if(cat==="Utilitários"){
+    if(cat==="Escudos"){
+      SHIELD_ITEMS.forEach(function(item){
+        buyVisible.push(item);
+        var state=shieldBuyState(item,P.armor);
+        var owned=state!=="ok";
+        var cant=!owned&&P.money<item.price;
+        var btn=document.createElement("button");
+        btn.className="buyItem"+(cant?" cant":"")+(owned?" owned":"");
+        btn.innerHTML="<span class='buyLeft'><span><b>"+item.label+"</b><span class='trait'>"+item.desc+
+          (P.armor>0?" · seu escudo: "+Math.ceil(P.armor):"")+"</span>"+
+          "<span class='state'>"+(state==="owned"?"Equipado":(state==="blocked"?"Você já tem escudo maior":(cant?"Sem créditos":(P.armor>0?"Completar pra "+item.shield:"Comprar"))))+"</span></span></span>"+
+          "<span class='price'>"+(owned?"✓":item.price)+"</span>";
+        btn.addEventListener("click",function(){buyItem(item)});
+        list.appendChild(btn);
+      });
+    }else if(cat==="Utilitários"){
       UTIL_ITEMS.forEach(function(item){
         buyVisible.push(item);
         var count=item.id==="he"?P.he:(item.id==="smoke"?P.smoke:P.flash);
@@ -4172,12 +5217,17 @@ function buyItem(item){
      a resposta volta no snapshot (créditos/arma atualizados) */
   if(typeof isGuest==="function"&&isGuest()){
     if(P.money<item.price){tone(300,0.12,0.15,"square");return}
+    if(item.shield&&shieldBuyState(item,P.armor)!=="ok"){tone(300,0.12,0.15,"square");return}
     netSend({t:"buy",id:item.id});
     tone(1050,0.06,0.1,"sine");
     return;
   }
   if(P.money<item.price){tone(300,0.12,0.15,"square");return}
-  if(item.id==="he"){if(P.he>=1)return;P.he++}
+  if(item.shield){
+    if(shieldBuyState(item,P.armor)!=="ok"){tone(300,0.12,0.15,"square");return}
+    P.armor=item.shield;
+  }
+  else if(item.id==="he"){if(P.he>=1)return;P.he++}
   else if(item.id==="smoke"){if(P.smoke>=1)return;P.smoke++}
   else if(item.id==="flash"){if(P.flash>=2)return;P.flash++}
   else if(item.slot==="secondary"){
@@ -4552,6 +5602,7 @@ document.addEventListener("mousedown",function(e){
     if(!isLocked()){resetMouseTrack();enterImmersive(true)}
   }
   if(e.button===2&&P.alive&&G.mode==="live"){
+    if(P.cur==="grenade"){throwHeldGrenade(true);return}
     var wid2=currentWeaponId(),w2=WEAPONS[wid2];
     if(w2.alt||wid2==="knife"){
       tryPlayerShoot(G.time,true); /* Classic rajada · Bucky cápsula · faca golpe forte */
@@ -4630,11 +5681,15 @@ document.addEventListener("keydown",function(e){
   else if(k==="2")switchWeapon("secondary");
   else if(k==="3")switchWeapon("knife");
   else if(k==="r")startReload();
-  else if(k==="q")switchWeapon(P.cur==="primary"?"secondary":(P.weapons.primary?"primary":"knife"));
-  else if(k==="g")throwPlayerGrenade("he");
-  else if(k==="f")throwPlayerGrenade("smoke");
-  else if(k==="4"||k==="v")throwPlayerGrenade("flash");
-  else if(k==="e")input.use=true;
+  else if(k==="q"){
+    if(P.cur==="grenade")switchWeapon(P.prevSlot==="primary"&&!P.weapons.primary?"secondary":P.prevSlot);
+    else switchWeapon(P.cur==="primary"?"secondary":(P.weapons.primary?"primary":"knife"));
+  }
+  else if(k==="4"){if(!e.repeat)equipGrenade(null)}
+  else if(k==="g")equipGrenade("he");
+  else if(k==="f")equipGrenade("smoke");
+  else if(k==="v")equipGrenade("flash");
+  else if(k==="e"){input.use=true;if(!e.repeat)tryPickupKey()}
   else if(k===" "){e.preventDefault();if(!e.repeat)jump()}
 });
 document.addEventListener("keyup",function(e){
@@ -4649,17 +5704,35 @@ function jump(){
     if(isGuest())netSend({t:"jump"});
   }
 }
-function throwPlayerGrenade(kind){
-  if(!P.alive||G.mode!=="live"||G.paused)return;
-  if(kind==="he"){if(P.he<=0)return;P.he--}
-  else if(kind==="flash"){if(P.flash<=0)return;P.flash--}
-  else{if(P.smoke<=0)return;P.smoke--}
+/* Joga a granada que está na mão (clique esquerdo = forte,
+   botão direito/MIRA = curto por baixo) e volta pra arma anterior. */
+function throwHeldGrenade(underhand){
+  if(!P.alive||G.mode!=="live"||G.paused||P.cur!=="grenade")return;
+  var kind=P.grenadeSel;
+  if(grenadeCount(kind)<=0)return;
+  if(kind==="he")P.he--;else if(kind==="flash")P.flash--;else P.smoke--;
   var dir=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(P.pitch,P.yaw,0,"YXZ"));
   var from=camera.position.clone().addScaledVector(dir,0.5);
-  throwGrenade(kind,from,dir,"player");
-  if(isGuest())netSend({t:"grenade",grenade:kind,dir:[dir.x,dir.y,dir.z]});
+  throwGrenade(kind,from,dir,"player",underhand);
+  if(isGuest())netSend({t:"grenade",grenade:kind,underhand:!!underhand,dir:[dir.x,dir.y,dir.z]});
+  noiseBurst(0.09,2400,"bandpass",0.1,900);
+  /* volta pra arma anterior (primária pode ter caído/trocado) */
+  P.throwLock=true; /* só atira de novo depois de soltar o botão */
+  var back=P.prevSlot;
+  if(back==="primary"&&!P.weapons.primary)back="secondary";
+  P.cur=back;
+  showViewModel(currentWeaponId());
   viewModel.rotation.x=-0.9;
-  updateHUD();
+  updateHUD();updateTouchGrenadeBtn();
+}
+function updateTouchGrenadeBtn(){
+  var el=$("btnHE");if(!el)return;
+  if(P.cur==="grenade")
+    el.textContent=(P.grenadeSel==="he"?"HE":(P.grenadeSel==="smoke"?"FUMAÇA":"FLASH"))+" ×"+grenadeCount(P.grenadeSel);
+  else{
+    var n=P.he+P.smoke+P.flash;
+    el.textContent=n>0?"GRANADA ×"+n:"GRANADA";
+  }
 }
 /* ---- Layout editável dos controles do celular ----
    Posição em fração da tela (x/y do centro), tamanho e opacidade
@@ -4676,9 +5749,7 @@ var TOUCH_CTLS=[
   {id:"btnUse",name:"Usar (plantar/desarmar)",x:0.755,y:0.68,w:56,h:56,font:11},
   {id:"btnAds",name:"Mira (ADS/luneta)",x:0.845,y:0.38,w:56,h:56,font:11},
   {id:"btnCrouch",name:"Agachar",x:0.185,y:0.89,w:58,h:58,font:10},
-  {id:"btnHE",name:"Granada HE",x:0.695,y:0.87,w:52,h:52,font:12},
-  {id:"btnSmoke",name:"Fumaça",x:0.615,y:0.78,w:52,h:52,font:10},
-  {id:"btnFlash",name:"Flash-bang",x:0.535,y:0.88,w:52,h:52,font:10},
+  {id:"btnHE",name:"Granada (ciclar na mão)",x:0.66,y:0.86,w:64,h:56,font:11},
   {id:"btnBuy",name:"Comprar",x:0.92,y:0.18,w:104,h:42,font:13},
   {id:"btnPause",name:"Pausa / configurações",x:0.775,y:0.11,w:52,h:52,font:10}
 ];
@@ -4895,15 +5966,17 @@ function setupTouch(){
   holdBtn("btnReload",function(){startReload()});
   holdBtn("btnSwap",function(){
     if(!P.alive){cycleSpectate(1);return}
-    if(P.cur==="primary")switchWeapon("secondary");
+    if(P.cur==="grenade")switchWeapon(P.prevSlot==="primary"&&!P.weapons.primary?"secondary":P.prevSlot);
+    else if(P.cur==="primary")switchWeapon("secondary");
     else if(P.cur==="secondary")switchWeapon(P.weapons.primary?"primary":"knife");
     else switchWeapon("secondary");
   });
-  holdBtn("btnUse",function(){input.use=true},function(){input.use=false});
+  holdBtn("btnUse",function(){input.use=true;tryPickupKey()},function(){input.use=false});
   /* MIRA: igual ao botão direito do mouse — ADS segurado, luneta, ou
      tiro alternativo (Classic rajada, Bucky cápsula, faca golpe forte) */
   holdBtn("btnAds",function(){
     if(!P.alive||G.mode!=="live")return;
+    if(P.cur==="grenade"){throwHeldGrenade(true);return}
     var wid=currentWeaponId(),w=WEAPONS[wid];
     if(w.alt||wid==="knife")tryPlayerShoot(G.time,true);
     else if(w.adsZoom&&P.reloading<=0){P.ads=true;setFov(78/w.adsZoom);tone(1250,0.04,0.07,"sine")}
@@ -4913,9 +5986,7 @@ function setupTouch(){
     input.crouchTouch=!input.crouchTouch;
     $("btnCrouch").classList.toggle("on",input.crouchTouch);
   });
-  holdBtn("btnHE",function(){throwPlayerGrenade("he")});
-  holdBtn("btnSmoke",function(){throwPlayerGrenade("smoke")});
-  holdBtn("btnFlash",function(){throwPlayerGrenade("flash")});
+  holdBtn("btnHE",function(){equipGrenade(null)}); /* cicla granada na mão; FOGO joga */
   holdBtn("btnPause",function(){openPause()});
   $("btnBuy").addEventListener("click",function(){if(!touchEditing)toggleBuy()});
 }
@@ -4930,7 +6001,7 @@ function updatePlayer(dt){
   if(len>1){input.mx/=len;input.mz/=len}
   input.crouch=!!(k["c"]||k["control"]||input.crouchTouch);
   input.walk=!!k["shift"];
-  if(!input.fire)updatePlayer._fired=false; /* soltar o botão rearma a semiautomática em qualquer fase */
+  if(!input.fire){updatePlayer._fired=false;P.throwLock=false} /* soltar o botão rearma a semiautomática em qualquer fase */
   if(P.landT>0)P.landT=Math.max(0,P.landT-dt);
   if(P.tagT>0)P.tagT=Math.max(0,P.tagT-dt);
   /* recuo volta sozinho depois de parar de atirar (reset do spray) */
@@ -4991,6 +6062,7 @@ function updatePlayer(dt){
       if(P.reloading<=0){finishReload();viewModel.rotation.x=0}
     }
     updateChannel(dt);
+    autoPickupCheck();
     /* pegar bomba caída */
     if(!isGuest()&&G.playerTeam==="TR"&&G.bomb&&G.bomb.dropped&&dist2d(P.pos.x,P.pos.z,G.bomb.x,G.bomb.z)<1.4){
       P.hasBomb=true;G.bomb=null;
@@ -5015,7 +6087,7 @@ function updatePlayer(dt){
     if(ally){
       var allyEye=1.62-(ally.crouch||0)*0.44;
       var allyBob=ally.movingNow?Math.abs(Math.sin(ally.walkPhase))*0.045:0;
-      camera.position.set(ally.pos.x,allyEye+allyBob,ally.pos.z);
+      camera.position.set(ally.pos.x,(ally.pos.y||0)+allyEye+allyBob,ally.pos.z);
       camera.rotation.order="YXZ";
       camera.rotation.y=ally.yaw+Math.PI;
       camera.rotation.x=ally.pitch||0;
@@ -5194,6 +6266,7 @@ function tick(dt){
   updatePlayer(dt);
   G.bots.forEach(function(b){updateBot(b,dt)});
   updateGrenades(dt);
+  updateDrops(dt);
   updateEffects(dt);
   if(isHost())netTickHost(dt);
   radarT-=dt;
@@ -5216,6 +6289,7 @@ function tickGuest(dt){
   updatePlayer(dt);
   G.bots.forEach(function(b){updateBot(b,dt)});
   updateGrenades(dt);
+  updateDrops(dt);
   updateEffects(dt);
   netTickGuest(dt);
   radarT-=dt;
@@ -5241,7 +6315,7 @@ var SUPABASE_KEY="sb_publishable_dBLl97D2uWE8NkxFEpK5JA_PtjzIz-L";
    internet funcionando — o diagnóstico usa isso pra não culpar o
    código da sala nem a conexão do aparelho */
 var NET_EMBEDDED=(function(){try{return window.self!==window.top}catch(e){return true}})();
-var NET_VERSION="online-3";
+var NET_VERSION="online-4";
 var NET={mode:"offline",ws:null,wsReady:false,wsGen:0,wsRef:0,topic:"",
   clientId:"",hostClientId:"",hostPeer:null,conns:{},peersByClient:{},
   roster:[],myId:"player",code:"",name:"Jogador",started:false,
@@ -5861,7 +6935,7 @@ function broadcastRoster(){
 }
 function broadcastLobbySettings(){
   if(!isHost())return;
-  netBroadcast({t:"settings",map:CFG.map,diff:CFG.diff,noBots:NET.noBots});
+  netBroadcast({t:"settings",map:CFG.map,diff:CFG.diff,noBots:NET.noBots,customMap:customMapInfo()});
 }
 function dedupe(from,seq){
   if(seq==null)return false;
@@ -6052,12 +7126,12 @@ function hostOnHello(clientId,msg){
       netSendSnapshot();
     }else{
       netSendTo(existing.gameId,{t:"welcome",myId:existing.gameId,
-        roster:NET.roster,map:CFG.map,diff:CFG.diff,noBots:NET.noBots,
+        roster:NET.roster,map:CFG.map,diff:CFG.diff,noBots:NET.noBots,customMap:customMapInfo(),
         started:NET.started,selecting:NET.selecting,code:NET.code});
       if(NET.selecting)netSendTo(existing.gameId,teamSelectMsg());
       else if(NET.started&&G.mode!=="menu"){
         netSendTo(existing.gameId,{t:"start",map:G.mapId||CFG.map,
-          diff:CFG.diff,noBots:NET.noBots,roster:NET.roster});
+          diff:CFG.diff,noBots:NET.noBots,roster:NET.roster,customMap:customMapInfo()});
         netSendSnapshot();
       }
     }
@@ -6103,13 +7177,13 @@ function hostOnHello(clientId,msg){
       G.bots.push(ent);
     }
   }
-  netSendTo(id,{t:"welcome",myId:id,roster:NET.roster,map:CFG.map,diff:CFG.diff,noBots:NET.noBots,started:NET.started,selecting:NET.selecting,code:NET.code});
+  netSendTo(id,{t:"welcome",myId:id,roster:NET.roster,map:CFG.map,diff:CFG.diff,noBots:NET.noBots,customMap:customMapInfo(),started:NET.started,selecting:NET.selecting,code:NET.code});
   broadcastRoster();
   if(NET.selecting){renderTeamSelect();broadcastSelectState()}
   else showCenter(name+" entrou na sala",team+" · "+String(msg.platform||"Web"),2);
   if(NET.selecting)netSendTo(id,teamSelectMsg());
   else if(NET.started&&G.mode!=="menu"){
-    netSendTo(id,{t:"start",map:G.mapId||CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster});
+    netSendTo(id,{t:"start",map:G.mapId||CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster,customMap:customMapInfo()});
     netSendSnapshot();
   }
   setTimeout(function(){
@@ -6184,6 +7258,7 @@ function hostOnData(peer,msg){
     if(w&&a&&bot.reloading<=0&&a.mag<w.mag&&a.reserve>0)bot.reloading=w.reload;
   }
   else if(msg.t==="grenade")handleRemoteGrenade(bot,msg);
+  else if(msg.t==="pickup")handleRemotePickup(bot,msg);
   else if(msg.t==="ready"){
     NET.readyIds[bot.id]=true;
     var allReady=NET.roster.every(function(r){return r.isHost||r.spectator||r.pending||NET.readyIds[r.id]});
@@ -6208,6 +7283,7 @@ function guestOnData(msg){
       (msg.selecting?"Escolha seu time na tela SELECT TEAM.":msg.started?"A partida já começou: você assiste e entra jogando no próximo round.":"Aguardando o host iniciar — ele abre a escolha de times e você escolhe TR, CT, Auto ou Espectador."));
     buildMap(CFG.map);viewModel.visible=false;
     syncSettingsUI();updateOnlineUI();
+    if(msg.customMap)checkCustomMapForGuest(msg.customMap);
     tone(1040,0.12,0.16,"sine");
   }
   else if(msg.t==="resumed"){
@@ -6235,8 +7311,9 @@ function guestOnData(msg){
     if(msg.noBots!=null)NET.noBots=!!msg.noBots;
     if(G.mode==="menu"&&!NET.selecting){buildMap(CFG.map);viewModel.visible=false}
     syncSettingsUI();updateOnlineUI();
+    if(msg.customMap&&!checkCustomMapForGuest(msg.customMap))return;
     if(NET.selecting)renderTeamSelect();
-    else netStatus("Host escolheu <b>"+escapeHtml((MAPS[CFG.map]||{}).name||CFG.map)+"</b> · "+
+    else netStatus("Host escolheu <b>"+escapeHtml(msg.customMap?msg.customMap.name:((MAPS[CFG.map]||{}).name||CFG.map))+"</b> · "+
       (NET.noBots?"<b>Sem bots</b>: só jogadores reais.":"Bots completam os times até 5x5.")+" Aguardando iniciar…");
   }
   else if(msg.t==="teamSelect"){
@@ -6244,6 +7321,7 @@ function guestOnData(msg){
     CFG.map=msg.map||CFG.map;CFG.diff=msg.diff==null?CFG.diff:msg.diff;
     if(msg.noBots!=null)NET.noBots=!!msg.noBots;
     NET.started=false;NET.myPickChoice=null;
+    if(msg.customMap)checkCustomMapForGuest(msg.customMap);
     openTeamSelect();
   }
   else if(msg.t==="selectState"){
@@ -6293,7 +7371,7 @@ function startOnlineHost(){
   openTeamSelect();
 }
 function teamSelectMsg(){
-  return {t:"teamSelect",map:CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster};
+  return {t:"teamSelect",map:CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster,customMap:customMapInfo()};
 }
 function broadcastSelectState(){
   if(!isHost())return;
@@ -6302,7 +7380,7 @@ function broadcastSelectState(){
 function confirmStartOnline(){
   if(!isHost()||!NET.selecting||!allPicked())return;
   NET.selecting=false;NET.started=true;NET.readyIds={};
-  netBroadcast({t:"start",map:CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster});
+  netBroadcast({t:"start",map:CFG.map,diff:CFG.diff,noBots:NET.noBots,roster:NET.roster,customMap:customMapInfo()});
   startMatch();
   netSendSnapshot();
 }
@@ -6403,7 +7481,12 @@ function closeTeamSelect(){
 function renderTeamSelect(){
   if(!$("teamSelect")||$("teamSelect").classList.contains("hidden"))return;
   $("tsRoomCode").textContent=NET.code||"------";
-  var desc=MAP_DESCRIPTIONS[CFG.map]||MAP_DESCRIPTIONS.dust2;
+  var desc=CFG.map==="custom"
+    ?{title:(CUSTOM_MAP?CUSTOM_MAP.name:"Mapa importado")+" - Bomb/Defuse",
+      ct:"Contra-Terroristas: impeça os Terroristas de plantar a C4 nos bombs A e B. Desarme qualquer bomba que ameace os bombs.",
+      tr:"Terroristas: quem carrega a C4 deve plantar em um dos bombs e defender até ela explodir.",
+      notes:"Mapa importado de arquivo .bsp do CS 1.6. Quem não tiver o mesmo arquivo importado não vê o mapa certo."}
+    :(MAP_DESCRIPTIONS[CFG.map]||MAP_DESCRIPTIONS.dust2);
   $("tsDesc").innerHTML="<b class='tsMapName'>"+escapeHtml(desc.title)+"</b>"+
     "<p>"+escapeHtml(desc.ct)+"</p><p>"+escapeHtml(desc.tr)+"</p>"+
     "<p>"+escapeHtml(desc.notes)+"</p>"+
@@ -6468,6 +7551,10 @@ function renderTeamSelect(){
 function startOnlineGuest(msg){
   NET.roster=msg.roster||NET.roster;
   CFG.map=msg.map||CFG.map;CFG.diff=msg.diff==null?CFG.diff:msg.diff;
+  if(msg.customMap&&!checkCustomMapForGuest(msg.customMap))
+    setTimeout(function(){
+      showCenter("Falta o mapa do host","Importe o .bsp "+msg.customMap.name+" no menu pra ver o mapa certo.",4);
+    },600);
   if(msg.noBots!=null)NET.noBots=!!msg.noBots;
   NET.started=true;NET.selecting=false;NET.myPickChoice=null;NET.readySent=false;
   var me=myRosterEntry();
@@ -6514,6 +7601,7 @@ function netSendSnapshot(){
     t:"snap",mode:G.mode,round:G.round,score:{CT:G.score.CT,TR:G.score.TR},
     clock:G.clock,freeze:G.freeze,map:G.mapId||CFG.map,
     bomb:G.bomb?{planted:!!G.bomb.planted,dropped:!!G.bomb.dropped,x:G.bomb.x,z:G.bomb.z,timer:G.bomb.timer}:null,
+    drops:G.drops.map(function(d){return{id:d.id,wid:d.wid,mag:d.mag,reserve:d.reserve,x:d.x,z:d.z}}),
     entities:entitySnapshot()
   });
 }
@@ -6542,6 +7630,7 @@ function applySnapshot(msg,force){
   G.round=msg.round;G.score={CT:msg.score.CT,TR:msg.score.TR};
   G.clock=msg.clock;G.freeze=msg.freeze;
   syncBombMesh(msg.bomb);
+  if(msg.drops)syncDrops(msg.drops);
   var me=null;
   (msg.entities||[]).forEach(function(e){if(e.id===NET.myId)me=e});
   /* outras entidades */
@@ -6589,7 +7678,12 @@ function applySnapshot(msg,force){
       }else P.ammo[wid]={mag:snapAmmo[wid].mag,reserve:snapAmmo[wid].reserve};
     });
     var slot=me.weapon==="knife"?"knife":(me.primary&&me.weapon===me.primary?"primary":"secondary");
-    if(P.cur!==slot){P.cur=slot;showViewModel(currentWeaponId())}
+    if(P.cur!=="grenade"&&P.cur!==slot){P.cur=slot;showViewModel(currentWeaponId())}
+    if(P.cur==="grenade"&&grenadeCount(P.grenadeSel)<=0&&msg.mode==="live"){
+      /* host confirmou o arremesso: volta pra arma anterior */
+      P.cur=(P.prevSlot==="primary"&&!P.weapons.primary)?"secondary":P.prevSlot;
+      showViewModel(currentWeaponId());
+    }
     P.hp=Math.max(0,me.hp);
     if(me.pending){
       P.alive=false;
@@ -6683,7 +7777,7 @@ function handleNetEvent(ev){
   else if(ev.kind==="throw"){
     var dir=new THREE.Vector3(ev.dir[0],ev.dir[1],ev.dir[2]);
     var from=new THREE.Vector3(ev.from[0],ev.from[1],ev.from[2]);
-    throwGrenade(ev.grenade,from,dir,"remote");
+    throwGrenade(ev.grenade,from,dir,"remote",!!ev.underhand);
   }
   else if(ev.kind==="plant"){
     sfxBeep(true);
@@ -6749,7 +7843,7 @@ function handleRemoteShoot(bot,msg){
   bot.lastShotNet=G.time;
   ammo.mag-=ammoUse;
   bot.spray=Math.min((bot.spray||0)+ammoUse,40);
-  var eye=new THREE.Vector3(bot.pos.x,1.62-(bot.crouch||0)*0.44,bot.pos.z);
+  var eye=new THREE.Vector3(bot.pos.x,(bot.pos.y||0)+1.62-(bot.crouch||0)*0.44,bot.pos.z);
   var origin=eye.clone();
   if(msg.origin){
     var o=new THREE.Vector3(msg.origin[0],msg.origin[1],msg.origin[2]);
@@ -6842,9 +7936,14 @@ function handleRemoteBuy(bot,msg){
   if(G.mode!=="freeze"||!bot.alive||bot.pending)return;
   var item=null;
   UTIL_ITEMS.forEach(function(u){if(u.id===msg.id)item=u});
+  if(!item)SHIELD_ITEMS.forEach(function(u){if(u.id===msg.id)item=u});
   if(!item)item=WEAPONS[msg.id];
   if(!item||bot.money<item.price)return;
-  if(item.id==="he"){if(bot.utilHE>=1)return;bot.utilHE++}
+  if(item.shield){
+    if(shieldBuyState(item,bot.armor)!=="ok")return;
+    bot.armor=item.shield;
+  }
+  else if(item.id==="he"){if(bot.utilHE>=1)return;bot.utilHE++}
   else if(item.id==="smoke"){if(bot.utilSmoke>=1)return;bot.utilSmoke++}
   else if(item.id==="flash"){if(bot.utilFlash>=2)return;bot.utilFlash++}
   else if(item.slot==="secondary"){
@@ -6867,7 +7966,19 @@ function handleRemoteGrenade(bot,msg){
   else return;
   var dir=new THREE.Vector3(msg.dir[0],msg.dir[1],msg.dir[2]).normalize();
   var from=new THREE.Vector3(bot.pos.x,1.55,bot.pos.z);
-  throwGrenade(msg.grenade,from,dir,bot);
+  throwGrenade(msg.grenade,from,dir,bot,!!msg.underhand);
+  netSendSnapshot();
+}
+function handleRemotePickup(bot,msg){
+  if(!bot.alive||bot.pending||G.mode!=="live")return;
+  var drop=null;
+  G.drops.forEach(function(d){if(d.id===msg.id)drop=d});
+  if(!drop)return;
+  if(dist2d(bot.pos.x,bot.pos.z,drop.x,drop.z)>2.6)return; /* longe demais: não pega */
+  var wid=applyPickup(bot,drop);
+  bot.weapon=wid;syncBotGun(bot);
+  netSendTo(bot.id,{t:"event",kind:"center",big:"Pegou "+WEAPONS[wid].name,
+    sub:"Pente "+bot.ammo[wid].mag+" · reserva "+bot.ammo[wid].reserve,dur:1.6});
   netSendSnapshot();
 }
 /* ---- movimento do jogador remoto (no host) ---- */
@@ -6875,7 +7986,7 @@ function updateRemoteHuman(bot,dt){
   if(!bot.alive){
     bot.deadT+=dt;
     bot.group.rotation.x=Math.min(Math.PI/2,bot.deadT*4);
-    bot.group.position.y=Math.max(-0.25,-bot.deadT*0.12);
+    bot.group.position.y=(bot.pos.y||0)+Math.max(-0.25,-bot.deadT*0.12);
     if(bot.deadT>4)bot.group.visible=false;
     if(bot.group.userData.outline)bot.group.userData.outline.visible=false;
     return;
@@ -6957,7 +8068,6 @@ function updateRemoteHuman(bot,dt){
   }
   collideCircle(bot.pos,0.42,bot.pos.y);
   animateBot(bot,dt,moving,!!inp.fire);
-  bot.group.position.y+=bot.pos.y;
 }
 /* ---- entidades no convidado: interpolação do snapshot ---- */
 function updateGuestBot(bot,dt){
@@ -6966,7 +8076,7 @@ function updateGuestBot(bot,dt){
     bot.deadT+=dt;
     bot.group.visible=bot.deadT<=4;
     bot.group.rotation.x=Math.min(Math.PI/2,bot.deadT*4);
-    bot.group.position.set(bot.pos.x,Math.max(-0.25,-bot.deadT*0.12),bot.pos.z);
+    bot.group.position.set(bot.pos.x,(bot.pos.y||0)+Math.max(-0.25,-bot.deadT*0.12),bot.pos.z);
     if(bot.group.userData.outline)bot.group.userData.outline.visible=false;
     return;
   }
@@ -6987,7 +8097,6 @@ function updateGuestBot(bot,dt){
   bot.movingNow=moving;
   bot.wantCrouch=(bot.crouch||0)>0.5;
   animateBot(bot,dt,moving,false);
-  bot.group.position.y+=bot.pos.y||0;
   if(bot===G.spectate&&!P.alive)bot.group.visible=false;
 }
 /* ---- relógios de rede dentro do tick ---- */
@@ -7054,6 +8163,199 @@ function setupOnlineUI(){
   updateOnlineUI();
   if(NET_EMBEDDED&&!isOnline())
     netStatus("Offline: jogando contra bots. Pra jogar online, crie uma sala ou entre com um código — se a conexão falhar aqui dentro, este navegador embutido pode estar bloqueando a conexão ao vivo; nesse caso use o navegador normal, o .html baixado ou o APK/EXE.");
+}
+
+/* ---------------- Importar mapa estrangeiro (.bsp + .bmp) ---------------- */
+function customMapInfo(){
+  if(CFG.map!=="custom"||!CUSTOM_MAP)return null;
+  return{name:CUSTOM_MAP.name,hash:CUSTOM_MAP.hash};
+}
+function customMapStatus(html){
+  var el=$("customMapStatus");if(el)el.innerHTML=html;
+}
+function refreshCustomCard(){
+  var panel=$("customMapPanel");
+  if(CUSTOM_MAP){
+    $("customMapName").textContent=CUSTOM_MAP.name;
+    $("customMapDesc").textContent="Mapa importado do CS 1.6"+
+      (CUSTOM_MAP.minimapName?" · minimapa "+CUSTOM_MAP.minimapName:" · sem minimapa .bmp")+
+      ". Toque pra jogar nele.";
+    $("removeCustomBtn").classList.remove("hidden");
+  }else{
+    $("customMapName").textContent="Importar mapa";
+    $("customMapDesc").textContent="Um .bsp do CS 1.6 + minimapa .bmp.";
+    $("removeCustomBtn").classList.add("hidden");
+  }
+  if(panel)panel.classList.toggle("hidden",CFG.map!=="custom"&&!CUSTOM_MAP);
+}
+function selectCustomMap(){
+  document.querySelectorAll(".mapCard").forEach(function(c){
+    c.classList.toggle("sel",c.dataset.map==="custom");
+  });
+  CFG.map="custom";
+  buildMap("custom");viewModel.visible=false;
+  refreshCustomCard();syncSettingsUI();
+  broadcastLobbySettings();
+}
+function disposeCustomMap(map){
+  if(map&&map._materials){
+    Object.keys(map._materials).forEach(function(k){
+      var m=map._materials[k];
+      if(m.map)m.map.dispose();
+      m.dispose();
+    });
+  }
+}
+function importBspFile(file,bmpFile){
+  customMapStatus("Lendo <b>"+escapeHtml(file.name)+"</b> ("+(file.size/1048576).toFixed(1)+" MB)…");
+  var reader=new FileReader();
+  reader.onerror=function(){
+    customMapStatus('<span class="err">Não consegui ler o arquivo.</span> Tente de novo.');
+  };
+  reader.onload=function(){
+    /* respiro pro navegador pintar o progresso antes de parsear */
+    setTimeout(function(){
+      try{
+        customMapStatus("Interpretando o .bsp (geometria, colisão, spawns e bombs)…");
+        var parsed=parseBsp(reader.result,file.name);
+        var oldMinimap=CUSTOM_MAP?CUSTOM_MAP.minimapImg:null;
+        var oldMinimapName=CUSTOM_MAP?CUSTOM_MAP.minimapName:"";
+        disposeCustomMap(CUSTOM_MAP);
+        CUSTOM_MAP=parsed;
+        CUSTOM_MAP.minimapImg=oldMinimap;
+        CUSTOM_MAP.minimapName=oldMinimapName;
+        selectCustomMap();
+        var embedded=parsed.textures.filter(function(t){return t&&t.embedded}).length;
+        customMapStatus('<span class="ok">'+escapeHtml(parsed.name)+' carregado!</span> '+
+          (parsed.message?escapeHtml(parsed.message)+" · ":"")+
+          parsed.spawnsCT.length+" spawns CT, "+parsed.spawnsTR.length+" spawns TR, "+
+          parsed.sites.length+" bombs · "+embedded+" texturas embutidas"+
+          (embedded<parsed.textures.length?" (as externas viraram cor plana)":"")+
+          " · código do mapa <b>"+parsed.hash+"</b>."+
+          (CUSTOM_MAP.minimapName?" Minimapa: "+escapeHtml(CUSTOM_MAP.minimapName)+".":
+            " Se tiver o minimapa .bmp, escolha ele pra usar no radar.")+
+          "<br>Online: quem entrar na sala precisa importar o mesmo .bsp (mesmo código) antes de começar.");
+        initAudio();tone(880,0.1,0.14,"sine");
+        if(bmpFile)importBmpFile(bmpFile,true);
+      }catch(err){
+        customMapStatus('<span class="err">Não deu pra carregar esse mapa:</span> '+
+          escapeHtml(err&&err.message?err.message:String(err))+
+          "<br>O jogo continua nos mapas normais — escolha outro arquivo ou um dos 3 mapas.");
+        tone(300,0.15,0.15,"square");
+      }
+    },30);
+  };
+  reader.readAsArrayBuffer(file);
+}
+function importBmpFile(file,quiet){
+  if(!/\.bmp$/i.test(file.name)&&file.type!=="image/bmp"){
+    customMapStatus('<span class="err">Minimapa inválido:</span> escolha um arquivo .bmp (ex.: de_mirage.bmp).');
+    return;
+  }
+  var url=URL.createObjectURL(file);
+  var img=new Image();
+  img.onload=function(){
+    if(!CUSTOM_MAP){
+      /* guardado pra quando o .bsp chegar */
+      CUSTOM_MAP=null;
+      customMapStatus("Minimapa <b>"+escapeHtml(file.name)+"</b> ("+img.width+"×"+img.height+
+        ") recebido. Agora escolha o .bsp do mapa.");
+      pendingMinimap={img:img,name:file.name};
+      return;
+    }
+    CUSTOM_MAP.minimapImg=img;
+    CUSTOM_MAP.minimapName=file.name;
+    radarBg=null;
+    refreshCustomCard();
+    if(!quiet)customMapStatus('<span class="ok">Minimapa '+escapeHtml(file.name)+
+      " ("+img.width+"×"+img.height+") aplicado no radar.</span>");
+  };
+  img.onerror=function(){
+    customMapStatus('<span class="err">Não consegui abrir esse .bmp.</span> Confira se é o minimapa do mapa (1024×768).');
+  };
+  img.src=url;
+}
+var pendingMinimap=null;
+function setupCustomMapUI(){
+  var card=$("customMapCard");
+  if(!card)return;
+  card.addEventListener("click",function(ev){
+    ev.stopPropagation();
+    if(isGuest()){
+      /* convidado pode importar o mesmo .bsp do host */
+      $("customMapPanel").classList.remove("hidden");
+      if(!CUSTOM_MAP)$("bspFileInput").click();
+      else netStatus("Mapa importado pronto: <b>"+escapeHtml(CUSTOM_MAP.name)+
+        "</b> (código "+CUSTOM_MAP.hash+"). Quem escolhe o mapa da sala é o host.");
+      return;
+    }
+    if(CUSTOM_MAP){selectCustomMap();initAudio();tone(760,0.06,0.09,"sine")}
+    else{
+      $("customMapPanel").classList.remove("hidden");
+      $("bspFileInput").click();
+    }
+  });
+  $("pickBspBtn").addEventListener("click",function(){$("bspFileInput").click()});
+  $("pickBmpBtn").addEventListener("click",function(){$("bmpFileInput").click()});
+  $("removeCustomBtn").addEventListener("click",function(){
+    disposeCustomMap(CUSTOM_MAP);
+    CUSTOM_MAP=null;pendingMinimap=null;
+    if(CFG.map==="custom"){
+      CFG.map="dust2";
+      buildMap("dust2");viewModel.visible=false;
+      broadcastLobbySettings();
+    }
+    customMapStatus("Mapa importado removido. Escolha um .bsp pra importar outro.");
+    refreshCustomCard();syncSettingsUI();
+  });
+  $("bspFileInput").addEventListener("change",function(e){
+    var files=Array.prototype.slice.call(e.target.files||[]);
+    e.target.value="";
+    var bsp=null,bmp=null;
+    files.forEach(function(f){
+      if(/\.bsp$/i.test(f.name))bsp=f;
+      else if(/\.bmp$/i.test(f.name))bmp=f;
+    });
+    if(!bsp&&files.length){
+      customMapStatus('<span class="err">Nenhum .bsp selecionado.</span> Escolha o arquivo do mapa (ex.: de_mirage.bsp), podendo selecionar o .bmp junto.');
+      $("customMapPanel").classList.remove("hidden");
+      return;
+    }
+    if(bsp){
+      if(pendingMinimap&&!bmp){
+        /* minimapa escolhido antes: aplica depois do parse */
+        var pm=pendingMinimap;pendingMinimap=null;
+        importBspFile(bsp,null);
+        var wait=setInterval(function(){
+          if(CUSTOM_MAP&&CUSTOM_MAP.name===bsp.name.replace(/\.bsp$/i,"")){
+            CUSTOM_MAP.minimapImg=pm.img;CUSTOM_MAP.minimapName=pm.name;
+            radarBg=null;refreshCustomCard();clearInterval(wait);
+          }
+        },200);
+        setTimeout(function(){clearInterval(wait)},8000);
+      }else importBspFile(bsp,bmp);
+    }
+  });
+  $("bmpFileInput").addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0];
+    e.target.value="";
+    if(f)importBmpFile(f,false);
+  });
+  refreshCustomCard();
+}
+/* convidado sem o .bsp do host: aviso claro, sem travar */
+function checkCustomMapForGuest(info){
+  if(!info)return true;
+  if(CUSTOM_MAP&&CUSTOM_MAP.hash===info.hash)return true;
+  var have=CUSTOM_MAP?("você importou outro mapa ("+CUSTOM_MAP.name+", código "+CUSTOM_MAP.hash+")")
+                     :"você ainda não importou esse mapa";
+  netStatus('<b>O host escolheu o mapa importado '+escapeHtml(info.name)+
+    "</b> (código "+escapeHtml(info.hash)+"), mas "+have+
+    '. Toque no card <b>+</b> na escolha de mapas e importe o mesmo arquivo .bsp (e o .bmp do minimapa) antes da partida começar — sem ele, o mapa não aparece certo pra você.');
+  $("customMapPanel").classList.remove("hidden");
+  customMapStatus('<span class="err">Falta o mapa do host:</span> importe o .bsp de <b>'+
+    escapeHtml(info.name)+"</b> (código "+escapeHtml(info.hash)+") pra jogar junto.");
+  return false;
 }
 
 /* ---------------- Menu / botões ---------------- */
@@ -7376,7 +8678,9 @@ function init(){
   setupTouch();
   applyTouchLayout();
   window.addEventListener("resize",applyTouchLayout);
+  setupCustomMapUI();
   document.querySelectorAll(".mapCard").forEach(function(card){
+    if(card.dataset.map==="custom")return; /* card + tem handler próprio */
     card.addEventListener("click",function(){
       if(isGuest()){netStatus("Na sala, quem escolhe o mapa é o host.");syncSettingsUI();return}
       document.querySelectorAll(".mapCard").forEach(function(c){c.classList.remove("sel")});
