@@ -111,7 +111,9 @@ input[type=range]{width:100%;accent-color:#f5a623;height:28px;margin:0}
 #scope::before,#scope::after{content:"";position:absolute;background:rgba(0,0,0,.85)}
 #scope::before{left:50%;top:0;width:1.5px;height:100%}
 #scope::after{top:50%;left:0;height:1.5px;width:100%}
-#fpsBox{position:absolute;right:10px;top:64px;font-size:11.5px;font-weight:700;color:#8fa0b3;background:rgba(8,11,16,.55);padding:3px 8px;border-radius:5px;font-variant-numeric:tabular-nums}
+#fpsBox{position:absolute;left:10px;top:142px;font-size:11.5px;font-weight:800;color:#d7e2ee;background:rgba(8,11,16,.62);border:1px solid rgba(255,255,255,.14);padding:3px 8px;border-radius:5px;font-variant-numeric:tabular-nums}
+#perfToast{position:absolute;left:10px;top:170px;max-width:min(320px,80vw);font-size:11.5px;font-weight:700;color:#ffd27a;background:rgba(8,11,16,.78);border:1px solid rgba(245,166,35,.55);padding:5px 9px;border-radius:6px}
+#perfNote{margin-top:7px;font-size:12px;line-height:1.45;color:#9fb0c1}
 /* morto assistindo um aliado em primeira pessoa */
 #spectateBar{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:min(480px,92vw);text-align:center;background:rgba(8,11,16,.78);border:1.5px solid rgba(245,166,35,.65);border-radius:9px;padding:7px 16px 8px;backdrop-filter:blur(4px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #spectateBar.ct{border-color:rgba(77,163,255,.7)}
@@ -306,7 +308,7 @@ body.editingTouch #touchEditor{display:block}
   .tsBtn.tsGap{margin-top:14px}
   .tsHead .tsRoom{display:none}
 }
-#netBox{position:absolute;left:10px;top:142px;font-size:11.5px;font-weight:800;color:#a9d2ff;background:rgba(8,11,16,.66);border:1px solid rgba(77,163,255,.4);padding:4px 8px;border-radius:6px}
+#netBox{position:absolute;left:10px;top:202px;font-size:11.5px;font-weight:800;color:#a9d2ff;background:rgba(8,11,16,.66);border:1px solid rgba(77,163,255,.4);padding:4px 8px;border-radius:6px}
 /* ---------- COMPRA: PC ---------- */
 #buyMenu .panel{border-color:rgba(245,166,35,.35)}
 .buyHead{position:sticky;top:-16px;z-index:3;background:#111722;margin:-16px -18px 12px;padding:16px 18px 10px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -360,7 +362,9 @@ body.editingTouch #touchEditor{display:block}
   #buyMenu .rowBtns{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:rgba(13,18,26,.97);border-top:1px solid rgba(255,255,255,.14)}
   #buyMenu .rowBtns .btn{min-height:54px;font-size:15px}
   #buyReady{flex:1.6}
-  #netBox{top:104px;font-size:10.5px}
+  #netBox{top:160px;font-size:10.5px}
+  #fpsBox{top:104px;font-size:10.5px}
+  #perfToast{top:132px;font-size:10.5px}
 }
 /* celular deitado / tela larga: as 7 abas numa linha só */
 @media (min-width:600px) and (max-width:760px),(pointer:coarse) and (min-width:600px) and (max-width:1100px){
@@ -385,7 +389,6 @@ body.editingTouch #touchEditor{display:block}
   .scoreBox{min-width:56px;padding:4px 10px}.scoreBox .num{font-size:19px}
   #roundClock{min-width:70px;padding:4px 8px}#roundClock .time{font-size:19px}
   #killfeed{top:64px}.kf{font-size:11.5px;padding:4px 8px}
-  #fpsBox{display:none}
   #spectateBar{top:118px;padding:6px 10px 7px}
   #spectateBar .specTitle{font-size:16px}
   #spectateBar .specHint{font-size:11.5px}
@@ -415,6 +418,7 @@ body.editingTouch #touchEditor{display:block}
   <div id="radarWrap"><canvas id="radar" width="264" height="200"></canvas><div class="place" id="placeName">Spawn</div></div>
   <div id="killfeed"></div>
   <div id="fpsBox">-- FPS</div>
+  <div id="perfToast" class="hidden" role="status"></div>
   <div id="netBox" class="hidden">Online</div>
   <div id="centerMsg" class="hidden"><div class="big" id="centerBig"></div><div class="sub" id="centerSub"></div></div>
   <div id="aimPrompt" class="hidden">Clique na tela para prender o mouse na mira (tela cheia)</div>
@@ -453,7 +457,7 @@ body.editingTouch #touchEditor{display:block}
       <h1>CS 1.6 <span class="thin">Remake</span><br>Leve</h1>
     </div>
     <p class="tagline">O clássico refeito no navegador: texturas novas e luz de CS2, mecânicas modernas — spray com padrão, counter-strafe, fumaça que bloqueia visão — pesando quase nada. 5x5 com bots, economia, o arsenal completo do Valorant e bomba pra plantar e desarmar.</p>
-    <div class="spec">✓ Feito pra PC fraco: 2 núcleos/4 threads a 1,9 GHz · Intel HD 2500 · 4 GB RAM</div>
+    <div class="spec">✓ Otimizado pra PC fraco: i5 antigo · Intel HD 3000 · resolução dinâmica automática</div>
 
     <div class="sectionLabel">1 · Escolha o mapa</div>
     <div class="mapGrid" id="mapGrid">
@@ -486,10 +490,11 @@ body.editingTouch #touchEditor{display:block}
 
     <div class="sectionLabel">4 · Qualidade gráfica</div>
     <div class="segRow" id="qualRow">
-      <button class="seg sel" data-qual="0">Leve<small>HD 2500 / PC fraco</small></button>
-      <button class="seg" data-qual="1">Equilibrado<small>Mais nítido</small></button>
+      <button class="seg sel" data-qual="0">Leve<small>HD 3000 / PC fraco · resolução reduzida</small></button>
+      <button class="seg" data-qual="1">Equilibrado<small>Mais nítido · sem sombras</small></button>
       <button class="seg" data-qual="2">Bonito<small>Texturas HD + sombras</small></button>
     </div>
+    <p id="perfNote">Desempenho automático: se o FPS ficar abaixo de 30, a resolução interna baixa sozinha pra manter o jogo liso — e volta a subir devagar quando sobrar desempenho. O FPS e a qualidade atual ficam no canto da tela durante a partida.</p>
 
     <div class="sectionLabel">Online · Crossplay (web + celular + PC)</div>
     <div class="onlineBox">
@@ -622,8 +627,8 @@ body.editingTouch #touchEditor{display:block}
 
     <div class="sectionLabel">Qualidade gráfica</div>
     <div class="segRow" id="pauseQualRow">
-      <button class="seg sel" data-qual="0">Leve<small>HD 2500 / PC fraco</small></button>
-      <button class="seg" data-qual="1">Equilibrado<small>Mais nítido</small></button>
+      <button class="seg sel" data-qual="0">Leve<small>HD 3000 / PC fraco · resolução reduzida</small></button>
+      <button class="seg" data-qual="1">Equilibrado<small>Mais nítido · sem sombras</small></button>
       <button class="seg" data-qual="2">Bonito<small>Texturas HD + sombras</small></button>
     </div>
 
@@ -1042,27 +1047,144 @@ var P={ /* jogador */
   lastShot:0,reloading:0,spray:0,scoped:false,ads:false,channel:0,channelKind:null,stepAcc:0,bob:0,landT:0,tagT:0,recoilAccum:0
 };
 
+/* ---------------- Desempenho / qualidade dinâmica ----------------
+   Alvo: i5-2540M + Intel HD 3000 no navegador. O modo Leve já
+   nasce agressivo (resolução interna 0,75x, sem sombras, sem
+   antialiasing, texturas 128px, anisotropia 1, sem tone mapping
+   caro) e o ajuste automático baixa a resolução em degraus se o
+   FPS ficar abaixo de 30, voltando a subir devagar se sobrar
+   desempenho. GPU integrada antiga detectada já começa um degrau
+   abaixo; escolha manual de qualidade reseta os degraus. */
+var PERF={
+  scaleSteps:[1,0.85,0.72,0.6,0.5],scaleIdx:0,
+  weakGpu:false,gpuName:"",lowStreak:0,highStreak:0,cooldown:0,
+  toastTimer:null,minView:false
+};
+function qualName(){return CFG.qual===0?"Leve":(CFG.qual===1?"Equilibrado":"Bonito")}
+function basePixelRatio(){
+  var dpr=window.devicePixelRatio||1;
+  if(CFG.qual===0)return Math.min(dpr,1)*0.75;      /* Leve: 0,75x da tela */
+  if(CFG.qual===1)return Math.min(dpr,PERF.weakGpu?1:1.25);
+  return Math.min(dpr,PERF.weakGpu?0.95:1.6);
+}
+function effectivePixelRatio(){return basePixelRatio()*PERF.scaleSteps[PERF.scaleIdx]}
+function detectWeakGpu(){
+  try{
+    var gl=renderer.getContext();
+    var ext=gl.getExtension("WEBGL_debug_renderer_info");
+    var name=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||""):"";
+    PERF.gpuName=name;
+    var weak=/HD Graphics (2000|2500|3000|4000)|HD (2500|3000|4000)|GMA|Mali-[GT][0-9]|Adreno \(TM\) [0-3][0-9][0-9]|PowerVR|SwiftShader|llvmpipe/i.test(name);
+    if(!weak&&navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)weak=true;
+    PERF.weakGpu=weak;
+    if(weak&&CFG.qual===0)PERF.scaleIdx=1; /* começa em ~0,64x e sobe se sobrar FPS */
+  }catch(e){PERF.weakGpu=false}
+  updatePerfNote();
+}
+function updatePerfNote(){
+  var el=$("perfNote");if(!el)return;
+  var pct=Math.round(effectivePixelRatio()*100);
+  el.textContent=(PERF.weakGpu
+    ?"GPU integrada antiga detectada"+(PERF.gpuName?" ("+PERF.gpuName+")":"")+" — começando no Leve com resolução interna reduzida ("+pct+"%). "
+    :"")+"Desempenho automático: se o FPS ficar abaixo de 30, a resolução interna baixa sozinha pra manter o jogo liso — e volta a subir devagar quando sobrar desempenho. O FPS e a qualidade atual ficam no canto da tela durante a partida.";
+}
+function perfToast(msg){
+  var el=$("perfToast");if(!el)return;
+  el.textContent=msg;el.classList.remove("hidden");
+  clearTimeout(PERF.toastTimer);
+  PERF.toastTimer=setTimeout(function(){el.classList.add("hidden")},3400);
+  updatePerfNote();
+}
+/* Só resolução: sem recompilar material nem regenerar textura. */
+function applyRenderScale(){
+  if(!renderer)return;
+  renderer.setPixelRatio(effectivePixelRatio());
+  onResize();
+}
+function perfStepDown(fps){
+  PERF.cooldown=3;PERF.lowStreak=0;PERF.highStreak=0;
+  if(PERF.scaleIdx<PERF.scaleSteps.length-1){
+    PERF.scaleIdx++;applyRenderScale();
+    perfToast("Desempenho automático: resolução interna em "+Math.round(effectivePixelRatio()*100)+"% pra manter o FPS (estava "+fps+").");
+    return;
+  }
+  if(CFG.qual>0){
+    CFG.qual--;PERF.scaleIdx=2;PERF.minView=false;
+    applyQuality();syncSettingsUI();
+    perfToast("Desempenho automático: qualidade baixada pra "+qualName()+" pra manter o FPS.");
+    return;
+  }
+  if(!PERF.minView){
+    /* último recurso no Leve mínimo: encurta a distância de visão */
+    PERF.minView=true;
+    if(camera){camera.far=105;camera.updateProjectionMatrix()}
+    if(scene&&scene.fog){scene.fog.near=40;scene.fog.far=100}
+    perfToast("Desempenho automático: distância de visão reduzida pra manter o FPS.");
+  }
+}
+function perfStepUp(){
+  if(PERF.scaleIdx<=0)return;
+  PERF.scaleIdx--;PERF.cooldown=5;PERF.highStreak=0;PERF.lowStreak=0;
+  if(PERF.minView){PERF.minView=false;applyQuality()}
+  applyRenderScale();
+  perfToast("Desempenho automático: resolução interna de volta a "+Math.round(effectivePixelRatio()*100)+"%.");
+}
+function perfEvaluate(fps){
+  if(PERF.cooldown>0)PERF.cooldown--;
+  if(G.paused&&!isOnline()){PERF.lowStreak=0;PERF.highStreak=0;return}
+  if(fps<30){PERF.lowStreak++;PERF.highStreak=0}
+  else if(fps>=55){PERF.highStreak++;PERF.lowStreak=0}
+  else{PERF.lowStreak=0;PERF.highStreak=0}
+  /* emergência: abaixo de 15 FPS baixa na hora, sem esperar o
+     cooldown (ex.: Bonito escolhido na mão numa GPU fraca) */
+  if(fps<15&&PERF.lowStreak>=1){perfStepDown(fps);return}
+  if(PERF.cooldown>0)return;
+  if(PERF.lowStreak>=2||(fps<22&&PERF.lowStreak>=1))perfStepDown(fps);
+  else if(PERF.highStreak>=6&&PERF.scaleIdx>0)perfStepUp();
+}
+
+/* Materiais e geometrias compartilhados: menos programas de
+   shader, menos trocas de estado e menos memória no driver
+   antigo. Material compartilhado nunca é descartado no rebuild
+   do mapa (userData.shared). */
+var matCache={},geoCache={};
+function cacheMat(key,make){
+  if(!matCache[key]){
+    var m=make();m.userData.shared=true;m.userData.cacheKey=key;
+    matCache[key]=m;
+  }
+  return matCache[key];
+}
+function cachedGeo(key,make){
+  if(!geoCache[key])geoCache[key]=make();
+  return geoCache[key];
+}
+
 /* ---------------- Texturas procedurais ----------------
-   Leve 128px (HD 2500) · Equilibrado 256px · Bonito 512px com
+   Leve 128px (HD 3000) · Equilibrado 256px · Bonito 512px com
    grão fino, rachaduras, manchas de umidade, relevo (bump) e
    anisotropia alta. Trocar a qualidade regenera e troca as
    imagens na hora, sem reiniciar a partida. */
-function texSize(){return CFG.qual===2?512:(CFG.qual===1?256:128)}
+function texSize(){
+  if(CFG.qual===2)return PERF.weakGpu?256:512; /* Bonito em GPU fraca: sem textura 512 */
+  return CFG.qual===1?256:128;
+}
 function makeTex(draw){
   var size=texSize();
   var c=document.createElement("canvas");c.width=c.height=size;
   draw(c.getContext("2d"),size);
   var t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
-  t.anisotropy=CFG.qual===2?8:(CFG.qual===1?4:2);
+  t.anisotropy=CFG.qual===2?8:(CFG.qual===1?4:1); /* Leve: sem anisotropia, cara na HD 3000 */
   t.generateMipmaps=true;
   if(THREE.LinearMipmapLinearFilter)t.minFilter=THREE.LinearMipmapLinearFilter;
   if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;
   return t;
 }
 function speckle(ctx,s,n,colors,aMin,aMax,sz){
-  var k=s/128; /* densidade acompanha a resolução */
-  n=Math.round(n*k*k);
+  var k=s/128; /* densidade acompanha a resolução, com teto
+     pra regenerar textura HD não travar CPU fraca */
+  n=Math.round(n*Math.min(k*k,3));
   for(var i=0;i<n;i++){
     ctx.globalAlpha=rand(aMin,aMax);
     ctx.fillStyle=colors[(Math.random()*colors.length)|0];
@@ -1253,7 +1375,7 @@ function signTex(text,bg,fg){
   ctx.fillStyle=fg;ctx.font="900 44px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(text,128,52);
   var t=new THREE.CanvasTexture(c);
-  t.anisotropy=CFG.qual===2?8:2;
+  t.anisotropy=CFG.qual===2?8:(CFG.qual===1?2:1);
   if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;
   return t;
 }
@@ -1267,7 +1389,7 @@ function siteMarkTex(letter,color){
   ctx.fillStyle=color;ctx.font="900 64px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(letter,64,68);
   var t=new THREE.CanvasTexture(c);
-  t.anisotropy=CFG.qual===2?8:2;
+  t.anisotropy=CFG.qual===2?8:(CFG.qual===1?2:1);
   if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;
   return t;
 }
@@ -1299,7 +1421,7 @@ function buildTextures(){
 function refreshTextures(){
   if(!scene)return;
   buildTextures();
-  var aniso=CFG.qual===2?8:(CFG.qual===1?4:2);
+  var aniso=CFG.qual===2?8:(CFG.qual===1?4:1);
   scene.traverse(function(o){
     if(!o.material||!o.material.map)return;
     var key=o.material.map.userData&&o.material.map.userData.texKey;
@@ -1317,30 +1439,76 @@ function refreshTextures(){
 function convertMaterialsForQuality(){
   if(!scene)return;
   var wantStandard=CFG.qual===2;
+  var converted={}; /* material compartilhado converte uma vez só */
   scene.traverse(function(o){
     var m=o.material;
-    if(!m||!m.map||!(m.isMeshLambertMaterial||m.isMeshStandardMaterial))return;
+    if(!m||!(m.isMeshLambertMaterial||m.isMeshStandardMaterial))return;
+    if(!m.map&&!m.vertexColors)return; /* flat continua Lambert */
     if(wantStandard===!!m.isMeshStandardMaterial){
-      if(wantStandard){m.bumpMap=m.map;m.bumpScale=0.35;m.needsUpdate=true}
+      if(wantStandard&&m.map){m.bumpMap=m.map;m.bumpScale=0.35;m.needsUpdate=true}
       return;
     }
-    var nm=wantStandard
-      ?new THREE.MeshStandardMaterial({map:m.map,color:m.color,roughness:0.94,metalness:0,bumpMap:m.map,bumpScale:0.35})
-      :new THREE.MeshLambertMaterial({map:m.map,color:m.color});
+    if(converted[m.uuid]){o.material=converted[m.uuid];return}
+    var nm;
+    if(m.vertexColors){ /* bonecos mesclados */
+      nm=wantStandard
+        ?new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.88,metalness:0.02})
+        :new THREE.MeshLambertMaterial({vertexColors:true});
+    }else{
+      nm=wantStandard
+        ?new THREE.MeshStandardMaterial({map:m.map,color:m.color,roughness:0.94,metalness:0,bumpMap:m.map,bumpScale:0.35})
+        :new THREE.MeshLambertMaterial({map:m.map,color:m.color});
+    }
     nm.transparent=m.transparent;nm.opacity=m.opacity;nm.side=m.side;nm.depthWrite=m.depthWrite;
     if(m.emissive&&nm.emissive)nm.emissive.copy(m.emissive);
+    if(m.userData&&m.userData.shared){
+      nm.userData.shared=true;
+      nm.userData.cacheKey=m.vertexColors?("botVC:"+CFG.qual):m.userData.cacheKey;
+      if(nm.userData.cacheKey)matCache[nm.userData.cacheKey]=nm;
+    }
+    converted[m.uuid]=nm;
     o.material=nm;
     m.dispose();
   });
 }
-function mat(tex,rx,ry,color){
-  var t=tex.clone();t.needsUpdate=true;t.repeat.set(rx||1,ry||1);
-  if(tex.userData&&tex.userData.texKey)t.userData.texKey=tex.userData.texKey;
-  if(CFG.qual===2)
-    return new THREE.MeshStandardMaterial({map:t,color:color||0xffffff,roughness:0.94,metalness:0,bumpMap:t,bumpScale:0.35});
-  return new THREE.MeshLambertMaterial({map:t,color:color||0xffffff});
+/* Material de textura compartilhado por chave: a repetição da
+   textura vai assada no UV da geometria mesclada (batch), então
+   um único material serve pra todas as paredes da mesma textura. */
+function texMaterial(texKey){
+  var key="tex:"+texKey,cached=matCache[key];
+  /* material fora de cena não passa pela conversão de qualidade:
+     se o tipo não bate com a qualidade atual, recria */
+  if(cached&&((CFG.qual===2)!==!!cached.isMeshStandardMaterial)){
+    cached.dispose();delete matCache[key];cached=null;
+  }
+  if(cached&&cached.map!==TEX[texKey]&&cached.map.image!==TEX[texKey].image){
+    cached.map.image=TEX[texKey].image;cached.map.needsUpdate=true;
+    if(cached.bumpMap===cached.map)cached.needsUpdate=true;
+  }
+  return cacheMat(key,function(){
+    var t=TEX[texKey];
+    if(CFG.qual===2)
+      return new THREE.MeshStandardMaterial({map:t,color:0xffffff,roughness:0.94,metalness:0,bumpMap:t,bumpScale:0.35});
+    return new THREE.MeshLambertMaterial({map:t,color:0xffffff});
+  });
 }
-function flatMat(color){return new THREE.MeshLambertMaterial({color:color})}
+/* Retorna a especificação {material, uv} consumida pelo batch
+   estático (addBox/batchMesh). */
+function mat(tex,rx,ry){
+  var key=tex.userData&&tex.userData.texKey;
+  return {material:texMaterial(key),uv:[rx||1,ry||1]};
+}
+function flatMat(color){
+  return cacheMat("flat:"+color,function(){
+    return new THREE.MeshLambertMaterial({color:color});
+  });
+}
+function basicMat(key,opts){
+  return cacheMat("basic:"+key,function(){return new THREE.MeshBasicMaterial(opts)});
+}
+function lambertMat(key,opts){
+  return cacheMat("lamb:"+key,function(){return new THREE.MeshLambertMaterial(opts)});
+}
 
 /* ---------------- Definição dos mapas ----------------
    Layout tático comum (2 bombs, meio, 2 rotas) com identidade
@@ -1409,17 +1577,33 @@ var SPAWN_TR={x:-39,z:0},SPAWN_CT={x:39,z:0};
 /* ---------------- Three.js: cena leve ---------------- */
 var renderer,scene,camera,worldGroup=null,colliders=[],shootMeshes=[],nodeEdges=[];
 var sunLight,viewModel,vmParts={},muzzleFlash,bombMesh=null;
+var hemiLight=null;
+function applyLightScale(){
+  /* sem tone mapping no Leve a luz entra direta: compensa na
+     intensidade pra não estourar as paredes claras */
+  var k=CFG.qual===0?0.85:1;
+  if(sunLight)sunLight.intensity=(G.map?G.map.sunI:1.15)*k;
+  if(hemiLight)hemiLight.intensity=0.95*(CFG.qual===0?0.9:1);
+}
+function fogRange(){
+  if(PERF.minView)return[40,100];
+  if(CFG.qual===0)return[58,128];
+  if(CFG.qual===1)return[55,150];
+  return[50,168];
+}
 function initThree(){
   buildTextures();
-  renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance"});
+  /* sem antialiasing em nenhum modo (caro na HD 3000), sem
+     stencil e sem alpha: framebuffer mais barato */
+  renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:"high-performance",
+    stencil:false,alpha:false,depth:true});
   renderer.domElement.className="webgl";
   $("game").appendChild(renderer.domElement);
   scene=new THREE.Scene();
-  camera=new THREE.PerspectiveCamera(78,1,0.08,220);
+  camera=new THREE.PerspectiveCamera(78,1,0.08,135);
   scene.add(camera);
   if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.12;
+  detectWeakGpu(); /* pode já baixar um degrau de resolução */
   applyQuality();
   window.addEventListener("resize",onResize);onResize();
   buildViewModels();
@@ -1429,18 +1613,26 @@ function onResize(){
   renderer.setSize(w,h);
   camera.aspect=w/h;camera.updateProjectionMatrix();
 }
-var lastTexQual=-1;
+var lastTexQual=-1,lastAppliedQual=-1,texRefreshToken=0;
 function applyQuality(){
   if(!renderer)return;
-  var dpr=window.devicePixelRatio||1;
-  var ratio=CFG.qual===0?Math.min(dpr,1)*0.9:(CFG.qual===1?Math.min(dpr,1.35):Math.min(dpr,1.6));
-  renderer.setPixelRatio(ratio);
-  renderer.shadowMap.enabled=(CFG.qual===2);
+  renderer.setPixelRatio(effectivePixelRatio());
+  renderer.shadowMap.enabled=(CFG.qual===2); /* sombra só no Bonito */
+  renderer.shadowMap.autoUpdate=(CFG.qual===2);
   renderer.shadowMap.type=THREE.PCFShadowMap;
+  /* Leve sem tone mapping (menos conta por pixel); os outros
+     modos mantêm o ACES do visual atual */
+  renderer.toneMapping=CFG.qual===0?THREE.NoToneMapping:THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure=CFG.qual===2?1.18:1.12;
+  if(camera){
+    camera.far=PERF.minView?105:(CFG.qual===0?135:(CFG.qual===1?175:220));
+    camera.updateProjectionMatrix();
+  }
+  if(scene&&scene.fog){var fr=fogRange();scene.fog.near=fr[0];scene.fog.far=fr[1]}
+  applyLightScale();
   if(sunLight){
     sunLight.castShadow=(CFG.qual===2);
-    var shadowSize=CFG.qual===2?2048:1024;
+    var shadowSize=CFG.qual===2?(PERF.weakGpu?512:2048):1024;
     if(sunLight.shadow.mapSize.x!==shadowSize){
       sunLight.shadow.mapSize.set(shadowSize,shadowSize);
       if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null}
@@ -1448,61 +1640,151 @@ function applyQuality(){
     sunLight.shadow.bias=-0.0004;
     sunLight.shadow.normalBias=0.03;
   }
-  /* mudou a resolução de textura: regenera e troca na hora */
+  /* mudou a resolução de textura: regenera e troca logo em
+     seguida, sem travar o clique (resolução/sombra/tone já
+     valem neste frame; a textura troca um respiro depois) */
   if(lastTexQual!==CFG.qual){
     var first=lastTexQual===-1;
     lastTexQual=CFG.qual;
-    if(!first)refreshTextures();
+    if(!first){
+      var token=++texRefreshToken;
+      setTimeout(function(){
+        if(token===texRefreshToken)refreshTextures();
+      },40);
+    }
   }
-  if(scene)scene.traverse(function(o){if(o.material)o.material.needsUpdate=true});
+  /* recompilar shader só quando o modo muda de verdade */
+  if(lastAppliedQual!==CFG.qual){
+    lastAppliedQual=CFG.qual;
+    if(scene)scene.traverse(function(o){if(o.material)o.material.needsUpdate=true});
+  }
   onResize();
+  updatePerfNote();
+}
+/* ---------------- Batch estático do mapa ----------------
+   Paredes, caixas, janelas, árvores, postes e cenário distante
+   são mesclados por material e quadrante do mapa: o mapa
+   inteiro vira algumas dezenas de draw calls em vez de ~250, e
+   o frustum culling descarta os quadrantes fora da câmera
+   (olhar pra baixo/parede desenha bem menos — gargalo de fill
+   rate na HD 3000). A repetição da textura é assada no UV; o
+   raycast de tiro acerta a geometria mesclada igual. */
+var batchBuckets=null;
+function mergeGeoList(list){
+  var total=0,i,g;
+  for(i=0;i<list.length;i++)total+=list[i].attributes.position.count;
+  var pos=new Float32Array(total*3),nor=new Float32Array(total*3),uv=new Float32Array(total*2);
+  var hasColor=!!(list[0]&&list[0].attributes.color);
+  var col=hasColor?new Float32Array(total*3):null;
+  var off=0;
+  for(i=0;i<list.length;i++){
+    g=list[i];
+    pos.set(g.attributes.position.array,off*3);
+    if(g.attributes.normal)nor.set(g.attributes.normal.array,off*3);
+    if(g.attributes.uv)uv.set(g.attributes.uv.array,off*2);
+    if(col&&g.attributes.color)col.set(g.attributes.color.array,off*3);
+    off+=g.attributes.position.count;
+  }
+  var out=new THREE.BufferGeometry();
+  out.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  out.setAttribute("normal",new THREE.BufferAttribute(nor,3));
+  out.setAttribute("uv",new THREE.BufferAttribute(uv,2));
+  if(col)out.setAttribute("color",new THREE.BufferAttribute(col,3));
+  return out;
+}
+function beginStaticBatch(){batchBuckets={}}
+function batchMesh(geo,spec,x,y,z,rx,ry,rz,sx,sy,sz,opts){
+  opts=opts||{};
+  var material=spec&&spec.material?spec.material:spec;
+  var uvScale=spec&&spec.uv?spec.uv:null;
+  var g=geo.index?geo.toNonIndexed():geo;
+  if(g!==geo)geo.dispose();
+  if(uvScale&&g.attributes.uv){
+    var uv=g.attributes.uv;
+    for(var i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*uvScale[0],uv.getY(i)*uvScale[1]);
+  }
+  var mtx=new THREE.Matrix4().compose(
+    new THREE.Vector3(x||0,y||0,z||0),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),
+    new THREE.Vector3(sx==null?1:sx,sy==null?1:sy,sz==null?1:sz));
+  g.applyMatrix4(mtx);
+  if(!batchBuckets){ /* fora do buildMap: mesh comum */
+    var mesh=new THREE.Mesh(g,material);
+    mesh.castShadow=!!opts.cast;mesh.receiveShadow=opts.receive!==false;
+    mesh.matrixAutoUpdate=false;mesh.updateMatrix();
+    if(opts.shoot)shootMeshes.push(mesh);
+    return mesh;
+  }
+  var key=material.uuid+"|"+(opts.cast?1:0)+"|"+(opts.receive===false?0:1)+"|"+(opts.shoot?1:0);
+  /* opaco é dividido em quadrantes do mapa pro frustum culling
+     descartar o que está atrás/fora da câmera; transparente
+     fica num bucket só pra ordenação não quebrar */
+  if(!material.transparent)key+="|q"+(x<0?0:1)+(z<0?0:1);
+  if(!batchBuckets[key])
+    batchBuckets[key]={material:material,cast:!!opts.cast,receive:opts.receive!==false,shoot:!!opts.shoot,geos:[]};
+  batchBuckets[key].geos.push(g);
+  return null;
+}
+function endStaticBatch(group){
+  if(!batchBuckets)return;
+  for(var key in batchBuckets){
+    var b=batchBuckets[key];
+    var mesh=new THREE.Mesh(mergeGeoList(b.geos),b.material);
+    b.geos.forEach(function(g){g.dispose()});
+    mesh.castShadow=b.cast;mesh.receiveShadow=b.receive;
+    mesh.matrixAutoUpdate=false;mesh.updateMatrix();
+    group.add(mesh);
+    if(b.shoot)shootMeshes.push(mesh);
+  }
+  batchBuckets=null;
 }
 function addBox(group,x,y,z,w,h,d,material,opts){
   opts=opts||{};
-  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
-  m.position.set(x,y,z);
-  if(opts.ry)m.rotation.y=opts.ry;
-  if(opts.rx)m.rotation.x=opts.rx;
-  if(opts.rz)m.rotation.z=opts.rz;
-  m.castShadow=!!opts.cast;m.receiveShadow=true;
-  group.add(m);
-  if(opts.shoot!==false)shootMeshes.push(m);
-  return m;
+  var mesh=batchMesh(new THREE.BoxGeometry(w,h,d),material,x,y,z,
+    opts.rx||0,opts.ry||0,opts.rz||0,1,1,1,
+    {cast:!!opts.cast,receive:true,shoot:opts.shoot!==false});
+  if(mesh)group.add(mesh); /* só fora do batch */
+  return mesh;
 }
 function buildMap(mapId){
   if(worldGroup){scene.remove(worldGroup);disposeGroup(worldGroup)}
   G.bots.forEach(function(b){scene.remove(b.group)});
   G.bots=[];G.grenades.forEach(function(g){scene.remove(g.mesh)});G.grenades=[];
-  G.smokes.forEach(function(s){scene.remove(s.group)});G.smokes=[];
-  G.tracers.forEach(function(t){scene.remove(t.line)});G.tracers=[];
-  G.puffs.forEach(function(p){scene.remove(p.sprite)});G.puffs=[];
+  G.smokes.forEach(function(sm){scene.remove(sm.group)});G.smokes=[];
+  G.tracers.forEach(function(t){scene.remove(t.line);t.line.geometry.dispose();t.line.material.dispose()});G.tracers=[];
+  G.puffs.forEach(function(pf){scene.remove(pf.sprite);pf.sprite.material.dispose()});G.puffs=[];
   if(bombMesh){scene.remove(bombMesh);bombMesh=null}
   colliders=[];shootMeshes=[];worldGroup=new THREE.Group();scene.add(worldGroup);
+  radarBg=null; /* fundo do radar remonta com os colliders novos */
   var def=MAPS[mapId];G.map=def;G.mapId=mapId;
   scene.background=new THREE.Color(def.sky);
-  scene.fog=new THREE.Fog(def.fog,55,150);
+  var fr=fogRange();
+  scene.fog=new THREE.Fog(def.fog,fr[0],fr[1]);
   /* luzes: hemisfério + sol, sem custo de sombras no modo leve */
-  var hemi=new THREE.HemisphereLight(def.hemiSky,def.hemiGround,0.95);
-  worldGroup.add(hemi);
+  hemiLight=new THREE.HemisphereLight(def.hemiSky,def.hemiGround,0.95);
+  worldGroup.add(hemiLight);
   sunLight=new THREE.DirectionalLight(def.sun,def.sunI);
   sunLight.position.set(38,55,18);
   sunLight.castShadow=(CFG.qual===2);
-  sunLight.shadow.mapSize.set(CFG.qual===2?2048:1024,CFG.qual===2?2048:1024);
+  var shSize=CFG.qual===2?(PERF.weakGpu?512:2048):1024;
+  sunLight.shadow.mapSize.set(shSize,shSize);
   sunLight.shadow.camera.left=-55;sunLight.shadow.camera.right=55;
   sunLight.shadow.camera.top=45;sunLight.shadow.camera.bottom=-45;
   sunLight.shadow.camera.far=140;
   worldGroup.add(sunLight);worldGroup.add(sunLight.target);
+  applyLightScale();
+  beginStaticBatch(); /* tudo daqui até endStaticBatch vira poucas malhas */
   /* chão */
-  var ground=new THREE.Mesh(new THREE.PlaneGeometry(96,70),mat(TEX[def.ground],def.groundRep,def.groundRep*0.73));
-  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;worldGroup.add(ground);shootMeshes.push(ground);
+  batchMesh(new THREE.PlaneGeometry(96,70),mat(TEX[def.ground],def.groundRep,def.groundRep*0.73),
+    0,0,0,-Math.PI/2,0,0,1,1,1,{receive:true,shoot:true});
   /* faixa central decorativa */
-  var strip=new THREE.Mesh(new THREE.PlaneGeometry(92,0.5),flatMat(0x8a7a5c));
-  strip.rotation.x=-Math.PI/2;strip.position.y=0.012;worldGroup.add(strip);
+  batchMesh(new THREE.PlaneGeometry(92,0.5),flatMat(0x8a7a5c),
+    0,0.012,0,-Math.PI/2,0,0,1,1,1,{receive:false});
   /* paredes */
   var wallMats=[TEX[def.wall],TEX[def.wall2],TEX[def.accent]];
   baseWalls(mapId).forEach(function(w){
     var x=w[0],z=w[1],ww=w[2],d=w[3],h=w[4],tex=wallMats[w[5]];
-    var m=addBox(worldGroup,x,h/2,z,ww,h,d,mat(tex,Math.max(1,Math.round(Math.max(ww,d)/4)),Math.max(1,Math.round(h/3.4))),{cast:true});
+    addBox(worldGroup,x,h/2,z,ww,h,d,mat(tex,Math.max(1,Math.round(Math.max(ww,d)/4)),Math.max(1,Math.round(h/3.4))),{cast:true});
     /* topo / cornija clara estilo CS2 */
     addBox(worldGroup,x,h+0.14,z,ww+0.35,0.28,d+0.35,mat(TEX.concrete,Math.max(1,Math.round(Math.max(ww,d)/4)),1),{shoot:false});
     /* base escura (AO falso, barato) */
@@ -1511,25 +1793,23 @@ function buildMap(mapId){
   });
   /* telhados sobre os blocos grandes */
   [[-22,-11,26,14],[12,-11,24,14],[-22,11,26,14],[12,11,24,14]].forEach(function(b){
-    var roof=addBox(worldGroup,b[0],7.55,b[1],b[2]+0.8,0.5,b[3]+0.8,mat(TEX[def.roof],7,4),{shoot:false});
-    roof.castShadow=true;
+    addBox(worldGroup,b[0],7.55,b[1],b[2]+0.8,0.5,b[3]+0.8,mat(TEX[def.roof],7,4),{shoot:false,cast:true});
     addBox(worldGroup,b[0],8.05,b[1],b[2]*0.55,0.55,b[3]*0.5,mat(TEX[def.roof],5,3),{shoot:false});
   });
-  /* janelas falsas nos blocos (detalhe CS2 sem custo) */
-  var winMat=new THREE.MeshLambertMaterial({color:0x2c3e4c,emissive:0x101c26});
+  /* janelas falsas nos blocos (detalhe sem custo: mescladas) */
+  var winMat=lambertMat("window",{color:0x2c3e4c,emissive:0x101c26});
   var frameMat=flatMat(0xe8e0cc);
   [[-22,-11],[12,-11],[-22,11],[12,11]].forEach(function(b){
     for(var i=-2;i<=2;i++){
       [-7.06,7.06].forEach(function(off){
-        var wz=b[1]+off,wy=4.6;
-        var fr=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.1),frameMat);
-        fr.position.set(b[0]+i*4.6,wy,wz);if(off<0)fr.rotation.y=Math.PI;worldGroup.add(fr);
-        var gl=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.85),winMat);
-        gl.position.set(b[0]+i*4.6,wy,wz+(off<0?-0.02:0.02));if(off<0)gl.rotation.y=Math.PI;worldGroup.add(gl);
+        var wz=b[1]+off,wy=4.6,ry=off<0?Math.PI:0;
+        batchMesh(new THREE.PlaneGeometry(1.5,2.1),frameMat,b[0]+i*4.6,wy,wz,0,ry,0,1,1,1,{receive:false});
+        batchMesh(new THREE.PlaneGeometry(1.25,1.85),winMat,b[0]+i*4.6,wy,wz+(off<0?-0.02:0.02),0,ry,0,1,1,1,{receive:false});
       });
     }
   });
   /* caixas */
+  var crateShadow=basicMat("crateShadow",{color:0x000000,transparent:true,opacity:0.22,depthWrite:false});
   CRATES[mapId].forEach(function(c){
     var lvl=c[2]||1,size=1.15;
     for(var i=0;i<lvl;i++){
@@ -1537,59 +1817,63 @@ function buildMap(mapId){
     }
     colliders.push({x:c[0],z:c[1],w:size,d:size,h:size*lvl,crate:true});
     /* sombra falsa */
-    var sh=new THREE.Mesh(new THREE.PlaneGeometry(size*1.5,size*1.5),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.22,depthWrite:false}));
-    sh.rotation.x=-Math.PI/2;sh.position.set(c[0]+0.25,0.015,c[1]+0.25);worldGroup.add(sh);
+    batchMesh(new THREE.PlaneGeometry(size*1.5,size*1.5),crateShadow,
+      c[0]+0.25,0.015,c[1]+0.25,-Math.PI/2,0,0,1,1,1,{receive:false});
   });
   /* barris */
   var barrelMat=flatMat(mapId==="inferno"?0x7a4a2e:0x4d6472);
   var barrelTop=flatMat(0x333c42);
   BARRELS[mapId].forEach(function(b){
-    var cyl=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,1.05,10),barrelMat);
-    cyl.position.set(b[0],0.53,b[1]);cyl.castShadow=true;worldGroup.add(cyl);shootMeshes.push(cyl);
-    var top=new THREE.Mesh(new THREE.CylinderGeometry(0.44,0.44,0.09,10),barrelTop);
-    top.position.set(b[0],1.06,b[1]);worldGroup.add(top);
+    batchMesh(new THREE.CylinderGeometry(0.42,0.42,1.05,10),barrelMat,
+      b[0],0.53,b[1],0,0,0,1,1,1,{cast:true,receive:true,shoot:true});
+    batchMesh(new THREE.CylinderGeometry(0.44,0.44,0.09,10),barrelTop,
+      b[0],1.06,b[1],0,0,0,1,1,1,{receive:true});
     colliders.push({x:b[0],z:b[1],w:0.85,d:0.85,h:1.1});
   });
   /* marcações dos bombs */
-  [[SITE_A,"A",0xff8c1a],[SITE_B,"B",0xff8c1a]].forEach(function(s){
-    var mark=new THREE.Mesh(new THREE.PlaneGeometry(7,7),
-      new THREE.MeshBasicMaterial({map:siteMarkTex(s[1],"#ff8c1a"),transparent:true,opacity:0.85,depthWrite:false}));
-    mark.rotation.x=-Math.PI/2;mark.position.set(s[0].x,0.02,s[0].z);worldGroup.add(mark);
-    var sign=new THREE.Mesh(new THREE.PlaneGeometry(3.4,1.3),
-      new THREE.MeshBasicMaterial({map:signTex("BOMB "+s[1],"#20262e","#ffb62e")}));
-    sign.position.set(s[0].x+6,3.4,s[0].z);sign.rotation.y=-Math.PI/2;worldGroup.add(sign);
+  [[SITE_A,"A"],[SITE_B,"B"]].forEach(function(s){
+    batchMesh(new THREE.PlaneGeometry(7,7),
+      new THREE.MeshBasicMaterial({map:siteMarkTex(s[1],"#ff8c1a"),transparent:true,opacity:0.85,depthWrite:false}),
+      s[0].x,0.02,s[0].z,-Math.PI/2,0,0,1,1,1,{receive:false});
+    batchMesh(new THREE.PlaneGeometry(3.4,1.3),
+      new THREE.MeshBasicMaterial({map:signTex("BOMB "+s[1],"#20262e","#ffb62e")}),
+      s[0].x+6,3.4,s[0].z,0,-Math.PI/2,0,1,1,1,{receive:false});
   });
   /* placas de posição */
   def.signs.forEach(function(s){
-    var sign=new THREE.Mesh(new THREE.PlaneGeometry(4.6,1.7),
-      new THREE.MeshBasicMaterial({map:signTex(s[0],"#232a33","#e8eef5")}));
-    sign.position.set(s[1],3.6,s[2]);sign.rotation.y=s[3];worldGroup.add(sign);
+    batchMesh(new THREE.PlaneGeometry(4.6,1.7),
+      new THREE.MeshBasicMaterial({map:signTex(s[0],"#232a33","#e8eef5")}),
+      s[1],3.6,s[2],0,s[3],0,1,1,1,{receive:false});
   });
   buildProps(mapId,def);
+  endStaticBatch(worldGroup);
   buildNavGraph();
 }
 function disposeGroup(g){
   g.traverse(function(o){
     if(o.geometry)o.geometry.dispose();
-    if(o.material){if(o.material.map&&o.material.map.isCanvasTexture&&o.material.map.image&&o.material.map.image.width>128)o.material.map.dispose();o.material.dispose()}
+    if(o.material&&!(o.material.userData&&o.material.userData.shared)){
+      if(o.material.map)o.material.map.dispose(); /* placas/marcações únicas */
+      o.material.dispose();
+    }
   });
 }
 function buildProps(mapId,def){
   var trunkMat=flatMat(0x6e5233),leafMat=flatMat(0x4e7d3a),leafMat2=flatMat(0x63934a);
+  var palmLeafMat=lambertMat("palmLeaf",{color:0x55883e,side:THREE.DoubleSide});
   function tree(x,z,palm){
-    var trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.24,palm?4.6:3.2,7),trunkMat);
-    trunk.position.set(x,(palm?4.6:3.2)/2,z);trunk.castShadow=true;worldGroup.add(trunk);shootMeshes.push(trunk);
+    batchMesh(new THREE.CylinderGeometry(0.16,0.24,palm?4.6:3.2,7),trunkMat,
+      x,(palm?4.6:3.2)/2,z,0,0,0,1,1,1,{cast:true,receive:true,shoot:true});
     if(palm){
       for(var i=0;i<7;i++){
-        var leaf=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.55),new THREE.MeshLambertMaterial({color:0x55883e,side:THREE.DoubleSide}));
         var a=i/7*Math.PI*2;
-        leaf.position.set(x+Math.cos(a)*1.15,4.85,z+Math.sin(a)*1.15);
-        leaf.rotation.set(0.5,-a,0.25);worldGroup.add(leaf);
+        batchMesh(new THREE.PlaneGeometry(2.6,0.55),palmLeafMat,
+          x+Math.cos(a)*1.15,4.85,z+Math.sin(a)*1.15,0.5,-a,0.25,1,1,1,{receive:false});
       }
     }else{
       [[0,4.1,0,1.5],[0.8,3.5,0.3,1.05],[-0.8,3.6,-0.3,1.1]].forEach(function(s,i){
-        var blob=new THREE.Mesh(new THREE.IcosahedronGeometry(s[3],0),i%2?leafMat2:leafMat);
-        blob.position.set(x+s[0],s[1],z+s[2]);blob.castShadow=true;worldGroup.add(blob);
+        batchMesh(new THREE.IcosahedronGeometry(s[3],0),i%2?leafMat2:leafMat,
+          x+s[0],s[1],z+s[2],0,0,0,1,1,1,{cast:true,receive:true});
       });
     }
     colliders.push({x:x,z:z,w:0.55,d:0.55,h:4});
@@ -1598,12 +1882,13 @@ function buildProps(mapId,def){
   if(mapId==="mirage"){tree(-40,-28,false);tree(42,28,false);tree(-40,28,false)}
   if(mapId==="inferno"){tree(-40,-28,false);tree(42,-28,false);tree(-6,28,false)}
   /* postes de luz */
+  var poleMat=flatMat(0x39424c);
+  var lampMat=lambertMat("streetLamp",{color:0xfff2c4,emissive:0x8a6d2a});
   [[-20,-18.5],[14,-18.5],[-20,18.5],[14,18.5],[0,-4.8],[0,4.8]].forEach(function(p){
-    var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,4.4,6),flatMat(0x39424c));
-    pole.position.set(p[0],2.2,p[1]);worldGroup.add(pole);
-    var lamp=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.16,0.3),
-      new THREE.MeshLambertMaterial({color:0xfff2c4,emissive:0x8a6d2a}));
-    lamp.position.set(p[0],4.45,p[1]);worldGroup.add(lamp);
+    batchMesh(new THREE.CylinderGeometry(0.07,0.09,4.4,6),poleMat,
+      p[0],2.2,p[1],0,0,0,1,1,1,{receive:true});
+    batchMesh(new THREE.BoxGeometry(0.55,0.16,0.3),lampMat,
+      p[0],4.45,p[1],0,0,0,1,1,1,{receive:false});
   });
   if(def.tunnels){
     /* teto do túnel (rota de baixo, lado TR) */
@@ -1612,9 +1897,9 @@ function buildProps(mapId,def){
       addBox(worldGroup,x,2.2,19.2,1.1,4.4,1.1,mat(TEX.sandstoneDark,1,2),{});
       colliders.push({x:x,z:19.2,w:1.1,d:1.1,h:4.4});
     });
-    var glow=new THREE.Mesh(new THREE.PlaneGeometry(30,11),
-      new THREE.MeshBasicMaterial({color:0xffca7a,transparent:true,opacity:0.10,depthWrite:false}));
-    glow.rotation.x=-Math.PI/2;glow.position.set(-24,4.3,25);worldGroup.add(glow);
+    batchMesh(new THREE.PlaneGeometry(30,11),
+      basicMat("tunnelGlow",{color:0xffca7a,transparent:true,opacity:0.10,depthWrite:false}),
+      -24,4.3,25,-Math.PI/2,0,0,1,1,1,{receive:false});
   }
   if(def.arches){
     /* arcos do meio / conector */
@@ -1627,59 +1912,74 @@ function buildProps(mapId,def){
     });
     /* toldos do mercado */
     [[30,28.5,0xc74b3c],[36,28.5,0x3c7dc7],[-30,-28.5,0x3ca65c]].forEach(function(a){
-      var awn=addBox(worldGroup,a[0],3.1,a[1],5.4,0.14,2.6,flatMat(a[2]),{shoot:false});
-      awn.rotation.x=a[1]>0?0.35:-0.35;
+      addBox(worldGroup,a[0],3.1,a[1],5.4,0.14,2.6,flatMat(a[2]),{shoot:false,rx:a[1]>0?0.35:-0.35});
     });
   }
   if(def.houses){
     /* casas com telhado inclinado sobre os blocos + torre da igreja */
     [[-22,-11],[12,11]].forEach(function(b){
-      var roof=new THREE.Mesh(new THREE.CylinderGeometry(0.1,7.6,3.2,4),mat(TEX.roofRed,4,2));
-      roof.position.set(b[0],9.4,b[1]);roof.rotation.y=Math.PI/4;roof.scale.set(1.9,1,1.05);
-      worldGroup.add(roof);
+      batchMesh(new THREE.CylinderGeometry(0.1,7.6,3.2,4),mat(TEX.roofRed,4,2),
+        b[0],9.4,b[1],0,Math.PI/4,0,1.9,1,1.05,{receive:true});
     });
     addBox(worldGroup,42.5,7,-27,5,14,5,mat(TEX.plasterYellow,2,4),{cast:true});
-    var spire=new THREE.Mesh(new THREE.ConeGeometry(3.6,4.6,4),mat(TEX.roofRed,3,2));
-    spire.position.set(42.5,16.3,-27);spire.rotation.y=Math.PI/4;worldGroup.add(spire);
+    batchMesh(new THREE.ConeGeometry(3.6,4.6,4),mat(TEX.roofRed,3,2),
+      42.5,16.3,-27,0,Math.PI/4,0,1,1,1,{receive:true});
     colliders.push({x:42.5,z:-27,w:5,d:5,h:14});
     /* carroça de feno na banana */
     addBox(worldGroup,-12,0.75,25,3.4,0.5,1.9,mat(TEX.crate,2,1),{});
-    var hay=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25,0),flatMat(0xd9b95c));
-    hay.position.set(-12,1.7,25);hay.scale.set(1.35,0.85,0.8);worldGroup.add(hay);shootMeshes.push(hay);
+    batchMesh(new THREE.IcosahedronGeometry(1.25,0),flatMat(0xd9b95c),
+      -12,1.7,25,0,0,0,1.35,0.85,0.8,{receive:true,shoot:true});
     colliders.push({x:-12,z:25,w:3.4,d:1.9,h:1.6});
   }
-  /* nuvens baixas (planos suaves, custo zero) */
+  /* nuvens baixas (planos suaves, mesclados) */
+  var cloudMat=basicMat("cloud",{color:0xffffff,transparent:true,opacity:0.35,depthWrite:false});
   for(var i=0;i<7;i++){
-    var cloud=new THREE.Mesh(new THREE.PlaneGeometry(rand(18,34),rand(4,7)),
-      new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.35,depthWrite:false}));
-    cloud.position.set(rand(-70,70),rand(30,44),rand(-70,-45));
-    worldGroup.add(cloud);
+    batchMesh(new THREE.PlaneGeometry(rand(18,34),rand(4,7)),cloudMat,
+      rand(-70,70),rand(30,44),rand(-70,-45),0,0,0,1,1,1,{receive:false});
   }
   /* montanhas / prédios distantes */
+  var farMat=flatMat(mapId==="inferno"?0x9c7a5e:0xb59a6e);
   for(var j=0;j<9;j++){
-    var hgt=rand(9,20);
-    var far=new THREE.Mesh(new THREE.BoxGeometry(rand(12,22),hgt,10),
-      flatMat(mapId==="inferno"?0x9c7a5e:0xb59a6e));
-    far.position.set(-75+j*18,hgt/2-0.5,-58-rand(0,14));worldGroup.add(far);
-    var far2=far.clone();far2.position.z=58+rand(0,14);far2.position.x=-70+j*17;worldGroup.add(far2);
+    var hgt=rand(9,20),fw=rand(12,22);
+    batchMesh(new THREE.BoxGeometry(fw,hgt,10),farMat,
+      -75+j*18,hgt/2-0.5,-58-rand(0,14),0,0,0,1,1,1,{receive:false});
+    batchMesh(new THREE.BoxGeometry(fw,hgt,10),farMat,
+      -70+j*17,hgt/2-0.5,58+rand(0,14),0,0,0,1,1,1,{receive:false});
   }
 }
 /* ---------------- Navegação dos bots ---------------- */
+/* Sem alocar arrays: roda milhares de vezes por segundo na
+   percepção dos bots (CPU fraca agradece). */
 function segmentHitsBox(ax,az,bx,bz,c,pad){
   pad=pad||0;
   var minX=c.x-c.w/2-pad,maxX=c.x+c.w/2+pad,minZ=c.z-c.d/2-pad,maxZ=c.z+c.d/2+pad;
-  var dx=bx-ax,dz=bz-az,t0=0,t1=1,p,q,r;
-  var checks=[[-dx,ax-minX],[dx,maxX-ax],[-dz,az-minZ],[dz,maxZ-az]];
-  for(var i=0;i<4;i++){p=checks[i][0];q=checks[i][1];
-    if(Math.abs(p)<1e-9){if(q<0)return false}
-    else{r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r}else{if(r<t0)return false;if(r<t1)t1=r}}
+  var dx=bx-ax,dz=bz-az,t0=0,t1=1,ta,tb,tmp;
+  if(Math.abs(dx)<1e-9){if(ax<minX||ax>maxX)return false}
+  else{
+    ta=(minX-ax)/dx;tb=(maxX-ax)/dx;
+    if(ta>tb){tmp=ta;ta=tb;tb=tmp}
+    if(ta>t0)t0=ta;
+    if(tb<t1)t1=tb;
+    if(t0>t1)return false;
+  }
+  if(Math.abs(dz)<1e-9){if(az<minZ||az>maxZ)return false}
+  else{
+    ta=(minZ-az)/dz;tb=(maxZ-az)/dz;
+    if(ta>tb){tmp=ta;ta=tb;tb=tmp}
+    if(ta>t0)t0=ta;
+    if(tb<t1)t1=tb;
+    if(t0>t1)return false;
   }
   return true;
 }
 function losClear(ax,az,bx,bz,minH){
+  var sMinX=Math.min(ax,bx),sMaxX=Math.max(ax,bx);
+  var sMinZ=Math.min(az,bz),sMaxZ=Math.max(az,bz);
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
     if(c.h<(minH||1.5))continue;
+    /* rejeição rápida pela caixa do segmento */
+    if(c.x+c.w/2<sMinX||c.x-c.w/2>sMaxX||c.z+c.d/2<sMinZ||c.z-c.d/2>sMaxZ)continue;
     if(segmentHitsBox(ax,az,bx,bz,c,-0.05))return false;
   }
   for(var j=0;j<G.smokes.length;j++){
@@ -1730,6 +2030,7 @@ function collideCircle(pos,radius,feetY){
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
     if(feetY!==undefined&&feetY>=c.h-0.45)continue; /* em cima da caixa */
+    if(Math.abs(pos.x-c.x)>c.w/2+radius||Math.abs(pos.z-c.z)>c.d/2+radius)continue;
     var nx=clamp(pos.x,c.x-c.w/2,c.x+c.w/2),nz=clamp(pos.z,c.z-c.d/2,c.z+c.d/2);
     var dx=pos.x-nx,dz=pos.z-nz,d2=dx*dx+dz*dz;
     if(d2<radius*radius){
@@ -1749,7 +2050,7 @@ function groundHeightAt(x,z,feetY){
   var g=0;
   for(var i=0;i<colliders.length;i++){
     var c=colliders[i];
-    if(Math.abs(x-c.x)<=c.w/2&&Math.abs(z-c.z)<=c.d/2&&c.h<=2.6&&feetY>=c.h-0.7&&c.h>g)g=c.h;
+    if(c.h<=2.6&&c.h>g&&feetY>=c.h-0.7&&Math.abs(x-c.x)<=c.w/2&&Math.abs(z-c.z)<=c.d/2)g=c.h;
   }
   return g;
 }
@@ -1757,7 +2058,9 @@ function groundHeightAt(x,z,feetY){
 /* ---------------- Arma na tela (viewmodel low-poly) ---------------- */
 function vmBox(parent,x,y,z,w,h,d,color,rz){
   var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),flatMat(color));
-  m.position.set(x,y,z);if(rz)m.rotation.x=rz;parent.add(m);return m;
+  m.position.set(x,y,z);if(rz)m.rotation.x=rz;
+  m.matrixAutoUpdate=false;m.updateMatrix(); /* peça fixa na arma */
+  parent.add(m);return m;
 }
 function buildViewModels(){
   viewModel=new THREE.Group();
@@ -1790,12 +2093,14 @@ function buildViewModels(){
     if(id==="outlaw")vmBox(g,0.026,0.015,-len*0.95,0.02,0.028,0.13,dark);   /* segundo cano */
     if(id==="sheriff"||id==="bandit"){                                      /* tambor do revólver */
       var drum=new THREE.Mesh(new THREE.CylinderGeometry(0.042,0.042,0.05,10),flatMat(0x8a929c));
-      drum.rotation.z=Math.PI/2;drum.position.set(0,-0.01,-0.1);g.add(drum);
+      drum.rotation.z=Math.PI/2;drum.position.set(0,-0.01,-0.1);
+      drum.matrixAutoUpdate=false;drum.updateMatrix();g.add(drum);
     }
     if(cat==="Escopetas")vmBox(g,0,-0.045,-len*0.68,0.05,0.045,0.14,wood);  /* pump */
     if(w.scopeZoom||id==="guardian"||id==="warden"||id==="bulldog"){        /* luneta */
       var sc=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,id==="warden"||w.scopeZoom?0.19:0.13,10),flatMat(0x15181c));
-      sc.rotation.x=Math.PI/2;sc.position.set(0,0.085,-len*0.3);g.add(sc);
+      sc.rotation.x=Math.PI/2;sc.position.set(0,0.085,-len*0.3);
+      sc.matrixAutoUpdate=false;sc.updateMatrix();g.add(sc);
       vmBox(g,0,0.045,-len*0.3,0.016,0.04,0.03,dark);
     }else if(cat!=="Pistolas"){
       vmBox(g,0,0.07,-len*0.55,0.012,0.045,0.012,dark);                     /* massa de mira */
@@ -1823,7 +2128,7 @@ function buildViewModels(){
   var knife=new THREE.Group();
   vmBox(knife,0,0,0.02,0.03,0.04,0.13,0x22262c);
   var blade=vmBox(knife,0,0.015,-0.16,0.008,0.045,0.24,0xc9d2da);
-  blade.rotation.x=0.06;
+  blade.rotation.x=0.06;blade.updateMatrix();
   vmBox(knife,0.01,-0.05,0.05,0.065,0.075,0.1,skin);
   knife.rotation.z=0.25;knife.position.set(-0.03,-0.02,0.02);
   viewModel.add(knife);vmParts.knife=knife;
@@ -1860,9 +2165,14 @@ function makeBotMesh(team){
   var skinTones=[0xc98e64,0xa06a42,0xe0aa7e,0x7d4f30,0x8c5a38];
   var skin=skinTones[(Math.random()*skinTones.length)|0];
   function bmat(color,rough){
-    /* material físico só no Bonito; nos modos leves, Lambert barato */
-    if(CFG.qual===2)return new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.88:rough,metalness:0.02});
-    return new THREE.MeshLambertMaterial({color:color});
+    /* material físico só no Bonito; nos modos leves, Lambert barato.
+       Compartilhado entre bonecos; a cor vai assada no vértice
+       quando as peças do membro são mescladas. */
+    var r=rough==null?0.88:rough;
+    return cacheMat("bot:"+color+":"+r+":"+CFG.qual,function(){
+      if(CFG.qual===2)return new THREE.MeshStandardMaterial({color:color,roughness:r,metalness:0.02});
+      return new THREE.MeshLambertMaterial({color:color});
+    });
   }
   function add(parent,geo,color,x,y,z,part,rough){
     var m=new THREE.Mesh(geo,bmat(color,rough));
@@ -1870,8 +2180,12 @@ function makeBotMesh(team){
     m.userData.part=part||"body";
     parent.add(m);return m;
   }
-  function capsule(r,len){return new THREE.CapsuleGeometry(r,len,4,10)}
-  function ball(r){return new THREE.SphereGeometry(r,14,11)}
+  function capsule(r,len){
+    return cachedGeo("cap:"+r+":"+len,function(){return new THREE.CapsuleGeometry(r,len,4,10)});
+  }
+  function ball(r){
+    return cachedGeo("ball:"+r,function(){return new THREE.SphereGeometry(r,14,11)});
+  }
 
   /* ---- pernas: grupo no quadril pra girar na passada ---- */
   function makeLeg(side){
@@ -1933,7 +2247,6 @@ function makeBotMesh(team){
     var visor=add(headG,capsule(0.035,0.13),0x10161e,0,0.235,0.14,"head",0.25); /* óculos tático */
     visor.rotation.z=Math.PI/2;visor.scale.set(1,1,0.55);
     var lamp=add(headG,ball(0.032),0xfff2c4,0.15,0.32,0.1,"head",0.3);
-    lamp.material.emissive=new THREE.Color(0x8a6d2a);
     var mask=add(headG,ball(0.125),0x24384c,0,0.1,0.045,"head",0.9);  /* balaclava */
     mask.scale.set(0.95,0.78,0.92);
   }else{
@@ -1962,6 +2275,7 @@ function makeBotMesh(team){
     glove.scale.set(0.9,1.15,1);
     arm.rotation.x=-0.92;
     arm.rotation.z=side*0.22;
+    arm.userData.fore=fore;
     return arm;
   }
   var armL=makeArm(-1,-0.55);  /* mão da frente, no guarda-mão */
@@ -1994,31 +2308,73 @@ function makeBotMesh(team){
   var stock=gunPart(capsule(0.04,0.14),gunAccent,0,-0.02,-0.27,Math.PI/2-0.12,0,0.8);
   stock.scale.set(0.8,1,1.3);
 
+  /* Mescla as peças fixas de cada membro numa malha só, com a cor
+     de cada peça assada nos vértices: o boneco cai de ~45 pra
+     ~13 draw calls, mantendo pernas/braços/cabeça animáveis e a
+     parte do corpo (cabeça/corpo/perna) pro dano do tiro. */
+  function botVertexMat(){
+    return cacheMat("botVC:"+CFG.qual,function(){
+      if(CFG.qual===2)return new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.88,metalness:0.02});
+      return new THREE.MeshLambertMaterial({vertexColors:true});
+    });
+  }
+  function mergeParts(group,part){
+    var meshes=group.children.filter(function(o){return o.isMesh});
+    if(!meshes.length)return null;
+    var geos=meshes.map(function(m){
+      var g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();
+      g.applyMatrix4(new THREE.Matrix4().compose(m.position,m.quaternion,m.scale));
+      var c=m.material.color,n=g.attributes.position.count;
+      var col=new Float32Array(n*3);
+      for(var i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}
+      g.setAttribute("color",new THREE.BufferAttribute(col,3));
+      return g;
+    });
+    meshes.forEach(function(m){group.remove(m)});
+    var merged=new THREE.Mesh(mergeGeoList(geos),botVertexMat());
+    geos.forEach(function(g){g.dispose()});
+    merged.castShadow=true;
+    merged.userData.part=part;
+    merged.matrixAutoUpdate=false;merged.updateMatrix();
+    group.add(merged);
+    return merged;
+  }
+  mergeParts(legL,"leg");mergeParts(legR,"leg");
+  var torsoMerged=mergeParts(torsoG,"body");
+  var headMerged=mergeParts(headG,"head");
+  mergeParts(armL.userData.fore,"arm");mergeParts(armR.userData.fore,"arm");
+  mergeParts(armL,"arm");mergeParts(armR,"arm");
+  mergeParts(gun,"arm");
+
   /* Contorno de visibilidade do inimigo: casca translúcida ao redor
      do corpo + anel no chão, na cor escolhida (vermelho/amarelo/roxo).
      Não atravessa parede (depthTest ligado): só destaca quem já está
      visível. Não bloqueia tiro nem entra no raycast. */
-  var outlineMat=new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:0.30,side:THREE.BackSide,depthWrite:false});
+  var outlineMat=basicMat("enemyOutline",{color:0xff2a2a,transparent:true,opacity:0.30,side:THREE.BackSide,depthWrite:false});
   var outline=new THREE.Group();
-  var shell=new THREE.Mesh(new THREE.CapsuleGeometry(0.36,1.02,4,12),outlineMat);
+  var shell=new THREE.Mesh(cachedGeo("outlineShell",function(){return new THREE.CapsuleGeometry(0.36,1.02,4,12)}),outlineMat);
   shell.position.y=0.98;shell.scale.set(1.12,1,0.92);shell.raycast=function(){};
+  shell.matrixAutoUpdate=false;shell.updateMatrix();
   outline.add(shell);
-  var headShell=new THREE.Mesh(new THREE.SphereGeometry(0.225,14,10),outlineMat);
+  var headShell=new THREE.Mesh(cachedGeo("outlineHead",function(){return new THREE.SphereGeometry(0.225,14,10)}),outlineMat);
   headShell.position.y=1.82;headShell.raycast=function(){};
+  headShell.matrixAutoUpdate=false;headShell.updateMatrix();
   outline.add(headShell);
-  var ringMat=new THREE.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:0.95,depthWrite:false,side:THREE.DoubleSide});
-  var ring=new THREE.Mesh(new THREE.RingGeometry(0.42,0.55,28),ringMat);
+  var ringMat=basicMat("enemyRing",{color:0xff2a2a,transparent:true,opacity:0.95,depthWrite:false,side:THREE.DoubleSide});
+  var ring=new THREE.Mesh(cachedGeo("outlineRing",function(){return new THREE.RingGeometry(0.42,0.55,28)}),ringMat);
   ring.rotation.x=-Math.PI/2;ring.position.y=0.035;ring.raycast=function(){};
+  ring.matrixAutoUpdate=false;ring.updateMatrix();
   outline.add(ring);
   outline.visible=false;
   g.add(outline);
 
   /* sombra falsa (não bloqueia tiro) */
-  var sh=new THREE.Mesh(new THREE.CircleGeometry(0.5,18),
-    new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.3,depthWrite:false}));
-  sh.rotation.x=-Math.PI/2;sh.position.y=0.02;sh.raycast=function(){};g.add(sh);
+  var sh=new THREE.Mesh(cachedGeo("botShadow",function(){return new THREE.CircleGeometry(0.5,18)}),
+    basicMat("botShadow",{color:0x000000,transparent:true,opacity:0.3,depthWrite:false}));
+  sh.rotation.x=-Math.PI/2;sh.position.y=0.02;sh.raycast=function(){};
+  sh.matrixAutoUpdate=false;sh.updateMatrix();g.add(sh);
   var scale=rand(0.97,1.03);g.scale.setScalar(scale);
-  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,torso:torso,torsoG:torsoG,head:head,headG:headG,gun:gun,baseScale:scale,outline:outline,outlineMat:outlineMat,ringMat:ringMat};
+  g.userData={legL:legL,legR:legR,armL:armL,armR:armR,torso:torsoMerged,torsoG:torsoG,head:headMerged,headG:headG,gun:gun,baseScale:scale,outline:outline,outlineMat:outlineMat,ringMat:ringMat};
   return g;
 }
 var OUTLINE_COLORS={red:0xff2a2a,yellow:0xffd400,purple:0xb44dff};
@@ -2053,11 +2409,15 @@ function createEntity(spec,team){
     burst:0,burstLen:5,strafeDir:1,strafeT:0,walkPhase:rand(0,6),speed:4.6,hasBomb:false,
     channel:0,holdYaw:0,peekT:rand(2,5),deadT:0,lastSeen:null,searchT:0,alertT:0,
     skill:rand(0.85,1.15),lane:rand(-1.1,1.1),thinkT:rand(0,0.45),shareT:0,
+    perceiveT:rand(0,0.16),seenCache:null,hitMeshes:[],
     crouch:0,wantCrouch:false,crouchPref:Math.random()<0.4,movingNow:false,
     utilHE:0,utilSmoke:0,utilFlash:0,utilCd:rand(4,9),holdAngle:rand(0,6.28),waitT:0,
     lastX:0,lastZ:0,stuckT:0
   };
-  group.traverse(function(o){o.userData.bot=bot});
+  group.traverse(function(o){
+    o.userData.bot=bot;
+    if(o.isMesh&&o.userData.part)bot.hitMeshes.push(o);
+  });
   return bot;
 }
 function spawnBots(){
@@ -2181,6 +2541,7 @@ function resetBotForRound(bot,idx){
   bot.yaw=bot.team==="CT"?Math.PI/2:-Math.PI/2; /* olha pro centro: CT olha -x, TR olha +x */
   bot.yaw=bot.team==="CT"?-Math.PI/2:Math.PI/2;
   bot.hp=100;bot.alive=true;bot.channel=0;bot.seeTimer=0;bot.burst=0;bot.lastSeen=null;
+  bot.seenCache=null;bot.perceiveT=rand(0,0.16);
   bot.searchT=0;bot.alertT=0;bot.crouch=0;bot.wantCrouch=false;bot.waitT=0;
   bot.absorbed=false;bot.reloading=0;bot.pitch=0;bot.kit=false;bot.hasBomb=false;
   bot.speed=5.05+bot.skill*0.3;bot.holdAngle=rand(0,6.28);bot.utilCd=rand(4,9);
@@ -2221,12 +2582,18 @@ function getPuffTex(){
   puffTex=new THREE.CanvasTexture(c);return puffTex;
 }
 function spawnPuff(x,y,z,color,size,life,vy){
-  if(G.puffs.length>40)return;
+  var cap=CFG.qual===0?18:(CFG.qual===1?28:40);
+  if(G.puffs.length>=cap)return;
   var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:getPuffTex(),color:color,transparent:true,opacity:0.75,depthWrite:false}));
   sp.position.set(x,y,z);sp.scale.set(size,size,1);scene.add(sp);
   G.puffs.push({sprite:sp,life:life||0.4,maxLife:life||0.4,size:size,vy:vy||0.6});
 }
 function spawnTracer(from,to,color,alpha){
+  var cap=CFG.qual===0?20:32;
+  while(G.tracers.length>=cap){
+    var old=G.tracers.shift();
+    scene.remove(old.line);old.line.geometry.dispose();old.line.material.dispose();
+  }
   var geo=new THREE.BufferGeometry().setFromPoints([from,to]);
   var a=alpha==null?0.85:alpha;
   var line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:color||0xffd27a,transparent:true,opacity:a}));
@@ -2569,7 +2936,8 @@ function explodeFlash(x,y,z,thrower){
 }
 function explodeHE(x,y,z,thrower){
   sfxExplode();
-  for(var i=0;i<8;i++)spawnPuff(x+rand(-1,1),y+rand(0,1.4),z+rand(-1,1),i%2?0xffa03a:0x666666,rand(1.2,2.4),0.7,1.6);
+  var nPuff=CFG.qual===0?5:8;
+  for(var i=0;i<nPuff;i++)spawnPuff(x+rand(-1,1),y+rand(0,1.4),z+rand(-1,1),i%2?0xffa03a:0x666666,rand(1.2,2.4),0.7,1.6);
   function hurt(target,tx,tz,team){
     var d=dist2d(tx,tz,x,z);
     if(d>7)return;
@@ -2589,7 +2957,8 @@ function explodeHE(x,y,z,thrower){
 function spawnSmoke(x,z){
   var group=new THREE.Group();scene.add(group);
   var puffs=[];
-  for(var i=0;i<9;i++){
+  var nSmoke=CFG.qual===0?6:9; /* menos sprites grandes = menos fill na HD 3000 */
+  for(var i=0;i<nSmoke;i++){
     var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:getPuffTex(),color:0xb8bec4,transparent:true,opacity:0,depthWrite:false}));
     sp.position.set(x+rand(-1.6,1.6),rand(0.7,2.6),z+rand(-1.6,1.6));
     group.add(sp);puffs.push(sp);
@@ -2627,7 +2996,7 @@ function updateGrenades(dt){
     s.radius=Math.min(3.4,s.age*2.2);
     var fade=s.age>s.life-2.5?Math.max(0,(s.life-s.age)/2.5):1;
     s.puffs.forEach(function(sp,idx){
-      var sc=s.radius*(1.5+((idx*37)%10)/14);
+      var sc=s.radius*(1.5+((idx*37)%10)/14)*(CFG.qual===0?1.18:1);
       sp.scale.set(sc,sc*0.82,1);
       sp.material.opacity=0.62*fade*Math.min(1,s.age*1.4);
     });
@@ -2696,7 +3065,10 @@ function tryPlayerShoot(now,alt){
   var sprayK=(w.sprayScale||1)*(P.ads?0.7:1);
   var origin=camera.position.clone();
   var targets=shootMeshes.slice();
-  G.bots.forEach(function(b){if(b.alive&&b.team!==G.playerTeam)b.group.traverse(function(o){if(o.isMesh)targets.push(o)})});
+  G.bots.forEach(function(b){
+    if(b.alive&&b.team!==G.playerTeam)
+      for(var hm=0;hm<b.hitMeshes.length;hm++)targets.push(b.hitMeshes[hm]);
+  });
   /* penetração de parede: baixa não atravessa, média atravessa
      fino com metade do dano, alta atravessa mais com 70% */
   var penDepth=w.pen==="Alta"?2.6:(w.pen==="Média"?1.3:0);
@@ -3087,7 +3459,27 @@ function updateBot(bot,dt){
     var gd=dist2d(bot.pos.x,bot.pos.z,gr.mesh.position.x,gr.mesh.position.z);
     if(gd<6.5){flee=gr;break}
   }
-  var seen=(G.mode==="live"&&!flee)?botSeeTarget(bot):null;
+  /* Percepção em tick (~160ms, escalonada por bot): o LOS contra
+     todos os inimigos é a parte cara da IA. Entre um tick e
+     outro o bot usa o alvo em cache, com a distância atualizada
+     — movimento, mira e tiro continuam todo frame. Vendo alguém,
+     revalida um pouco mais rápido pra não atirar através da
+     parede quando o alvo some. */
+  bot.perceiveT-=dt;
+  var seen=null;
+  if(G.mode==="live"&&!flee){
+    if(bot.perceiveT<=0){
+      bot.perceiveT=bot.seenCache?0.1:0.16;
+      bot.seenCache=botSeeTarget(bot);
+    }
+    seen=bot.seenCache;
+    if(seen){
+      var tgt=seen.target;
+      if(tgt==="player"?!P.alive:!tgt.alive){seen=null;bot.seenCache=null}
+      else seen.dist=dist2d(bot.pos.x,bot.pos.z,
+        tgt==="player"?P.pos.x:tgt.pos.x,tgt==="player"?P.pos.z:tgt.pos.z);
+    }
+  }else bot.seenCache=null;
   var moving=false;
   var desiredPitch=0; /* pra onde os olhos do bot apontam (câmera de espectador) */
   bot.wantCrouch=false;
@@ -3242,7 +3634,8 @@ function animateBot(bot,dt,moving,aiming){
   bot.group.scale.set(u.baseScale,u.baseScale*(1-bot.crouch*0.17),u.baseScale);
   bot.group.position.set(bot.pos.x,moving?Math.abs(Math.sin(bot.walkPhase))*0.045:0,bot.pos.z);
   bot.group.rotation.y=bot.yaw;
-  applyEnemyOutline();
+  /* contorno do inimigo só muda em spawn/morte/troca de opção:
+     applyEnemyOutline() é chamado nesses eventos, não por frame */
 }
 function botFollowPath(bot,dt){
   if(bot.blindT>0.6)return false; /* cego: para e espera passar */
@@ -3314,7 +3707,7 @@ function startMatch(){
     G.playerTeam=specCounts.TR>specCounts.CT?"TR":"CT";
   }else G.playerTeam=meEntry?meEntry.team:CFG.team;
   closeTeamSelect();
-  G.matchTime=0;autoQualChecked=false;
+  G.matchTime=0;PERF.lowStreak=0;PERF.highStreak=0;PERF.cooldown=Math.max(PERF.cooldown,2);
   G.score={CT:0,TR:0};G.round=0;
   P.money=800;P.kills=0;P.deaths=0;P.weapons.primary=null;P.he=0;P.smoke=0;P.flash=0;P.flashT=0;P.kit=false;P.armor=0;
   P.weapons.secondary="classic";P.cur="secondary";
@@ -3543,21 +3936,28 @@ function placeName(x,z){
   if(z>16)return p.bottom;
   return p.mid;
 }
+var radarBg=null;
 function drawRadar(){
   var cv=$("radar"),ctx=cv.getContext("2d");
   var W=cv.width,H=cv.height;
-  ctx.fillStyle="rgba(10,18,12,0.92)";ctx.fillRect(0,0,W,H);
   function mx(x){return (x+47)/94*W}
   function mz(z){return (z+34)/68*H}
-  ctx.fillStyle="rgba(140,170,140,0.5)";
-  colliders.forEach(function(c){
-    if(c.h<2.5)return;
-    ctx.fillRect(mx(c.x-c.w/2),mz(c.z-c.d/2),c.w/94*W,c.d/68*H);
-  });
-  ctx.font="900 17px Arial";ctx.textAlign="center";
-  ctx.fillStyle="#ffb62e";
-  ctx.fillText("A",mx(SITE_A.x),mz(SITE_A.z)+6);
-  ctx.fillText("B",mx(SITE_B.x),mz(SITE_B.z)+6);
+  /* fundo (paredes + A/B) é estático: desenha uma vez por mapa */
+  if(!radarBg){
+    radarBg=document.createElement("canvas");radarBg.width=W;radarBg.height=H;
+    var bg=radarBg.getContext("2d");
+    bg.fillStyle="rgba(10,18,12,0.92)";bg.fillRect(0,0,W,H);
+    bg.fillStyle="rgba(140,170,140,0.5)";
+    colliders.forEach(function(c){
+      if(c.h<2.5)return;
+      bg.fillRect(mx(c.x-c.w/2),mz(c.z-c.d/2),c.w/94*W,c.d/68*H);
+    });
+    bg.font="900 17px Arial";bg.textAlign="center";
+    bg.fillStyle="#ffb62e";
+    bg.fillText("A",mx(SITE_A.x),mz(SITE_A.z)+6);
+    bg.fillText("B",mx(SITE_B.x),mz(SITE_B.z)+6);
+  }
+  ctx.drawImage(radarBg,0,0);
   if(G.bomb&&(G.bomb.planted||G.bomb.dropped)){
     ctx.fillStyle=(G.time*2)%1<0.5?"#ff4747":"#ffd27a";
     ctx.beginPath();ctx.arc(mx(G.bomb.x),mz(G.bomb.z),5,0,7);ctx.fill();
@@ -3577,7 +3977,8 @@ function drawRadar(){
     ctx.fillStyle="#ffffff";
     ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();
     ctx.restore();
-    $("placeName").textContent=placeName(viewPos.x,viewPos.z);
+    var place=placeName(viewPos.x,viewPos.z),placeEl=$("placeName");
+    if(placeEl._lastPlace!==place){placeEl._lastPlace=place;placeEl.textContent=place}
   }
 }
 /* ---------------- Compra: arsenal do Valorant ----------------
@@ -4655,7 +5056,7 @@ function updatePlayer(dt){
   var fireExtra=sb?(sb.burst||0)*1.2:P.spray*1.1;
   positionCrosshair($("crosshair"),
     (CFG.crosshair.moveErr?moveExtra:0)+(CFG.crosshair.fireErr?fireExtra:0));
-  $("crosshair").style.opacity=(((P.alive&&!P.scoped)||sb)&&G.mode!=="menu"&&!G.buyOpen)?1:0;
+  setHudStyle($("crosshair"),"opacity",(((P.alive&&!P.scoped)||sb)&&G.mode!=="menu"&&!G.buyOpen)?"1":"0");
 }
 function updateChannel(dt){
   var prompt=$("prompt"),text=$("promptText"),barWrap=$("promptBarWrap"),bar=$("promptBar");
@@ -4688,40 +5089,67 @@ function updateChannel(dt){
     text.textContent=isTouch?(kind==="plant"?"Segure USAR pra plantar a bomba":"Segure USAR pra desarmar"):(kind==="plant"?"Segure E pra plantar a bomba":"Segure E pra desarmar");
   }
 }
-/* ---------------- Loop principal (passo fixo, leve) ---------------- */
-var lastT=0,accum=0,radarT=0,fpsCount=0,fpsT=0,autoQualChecked=false;
+/* ---------------- Loop principal ----------------
+   Simulação a 60Hz quando dá; em frame lento (PC fraco a
+   20-30 FPS) o tempo do frame é dividido em no máximo 2 passos
+   maiores em vez de 3-4 ticks de 1/60 — sem espiral de atraso
+   e com metade do trabalho de IA/física por frame. */
+var lastT=0,accum=0,radarT=0,fpsCount=0,fpsT=0;
 function frame(t){
   requestAnimationFrame(frame);
   try{
-    var dt=Math.min(0.05,(t-lastT)/1000||0.016);
+    var rawDt=lastT?(t-lastT)/1000:0.016;
+    var dt=Math.min(0.05,rawDt||0.016);
     lastT=t;
     if(!G.paused||isOnline()){
       /* offline pausa congela tudo; online o mundo continua (host
          comanda) e só o seu input para enquanto ajusta */
       accum+=dt;
-      var step=1/60,guard=0;
-      while(accum>=step&&guard<4){tick(step);accum-=step;guard++}
-      if(guard>=4)accum=0;
+      if(accum>=1/60){
+        var steps=accum>0.034?2:1;
+        var step=accum/steps;accum=0;
+        for(var i=0;i<steps;i++)tick(step);
+      }
     }else if(G.mode==="menu"){
       tickMenu(dt);
     }
     renderer.render(scene,camera);
-    /* FPS + qualidade automática */
-    fpsCount++;fpsT+=dt;
+    /* FPS + qualidade atual no HUD, com ajuste automático.
+       Mede com o tempo real do frame (não o dt limitado da
+       simulação): senão, em frame muito lento, a avaliação
+       demoraria dezenas de segundos e o resgate nunca viria. */
+    fpsCount++;fpsT+=Math.min(rawDt,0.25);
     if(fpsT>=1){
       var fps=Math.round(fpsCount/fpsT);
-      $("fpsBox").textContent=fps+" FPS · "+(CFG.qual===0?"Leve":CFG.qual===1?"Equilibrado":"Bonito");
       fpsCount=0;fpsT=0;
-      if(G.mode!=="menu"&&!autoQualChecked&&(G.matchTime||0)>8){
-        autoQualChecked=true;
-        if(fps<28&&CFG.qual===0){
-          renderer.setPixelRatio(0.65);onResize();
-          showCenter("Modo desempenho extra","Resolução reduzida pra manter o FPS no seu PC.",2.6);
-        }
-      }
+      $("fpsBox").textContent=fps+" FPS · "+qualName()+
+        " · res "+Math.round(effectivePixelRatio()*100)+"%";
+      perfEvaluate(fps);
     }
   }catch(err){
     if(window.console)console.error(err);
+  }
+}
+/* Escreve no DOM só quando o valor muda (relógio/flash/mira
+   rodam todo tick; em CPU fraca cada escrita conta). */
+function setHudText(el,txt){if(el&&el._lastTxt!==txt){el._lastTxt=txt;el.textContent=txt}}
+function setHudStyle(el,prop,val){
+  if(!el)return;
+  var key="_last_"+prop;
+  if(el[key]!==val){el[key]=val;el.style[prop]=val}
+}
+function updateClockHud(){
+  var clockEl=$("clock"),phaseEl=$("phase"),clockBox=$("roundClock");
+  if(G.mode==="freeze"){
+    setHudText(clockEl,fmtClock(G.freeze));setHudText(phaseEl,"Compra");
+    if(clockBox.className!=="")clockBox.className="";
+  }else if(G.bomb&&G.bomb.planted){
+    setHudText(clockEl,fmtClock(G.bomb.timer));setHudText(phaseEl,"Bomba plantada");
+    if(clockBox.className!=="danger")clockBox.className="danger";
+  }else{
+    setHudText(clockEl,fmtClock(G.clock));setHudText(phaseEl,"Round "+G.round);
+    var cls=G.clock<15?"danger":"";
+    if(clockBox.className!==cls)clockBox.className=cls;
   }
 }
 function tickMenu(dt){
@@ -4756,43 +5184,35 @@ function tick(dt){
     if(G.endTimer<=0&&G.mode==="roundEnd")startRound();
   }
   /* relógio do HUD */
-  var clockEl=$("clock"),phaseEl=$("phase"),clockBox=$("roundClock");
-  if(G.mode==="freeze"){clockEl.textContent=fmtClock(G.freeze);phaseEl.textContent="Compra";clockBox.className=""}
-  else if(G.bomb&&G.bomb.planted){clockEl.textContent=fmtClock(G.bomb.timer);phaseEl.textContent="Bomba plantada";clockBox.className="danger"}
-  else{clockEl.textContent=fmtClock(G.clock);phaseEl.textContent="Round "+G.round;clockBox.className=G.clock<15?"danger":""}
-  clockBox.id="roundClock";
+  updateClockHud();
   if(G.buyOpen)updateBuyTimer();
   var buyVis=G.mode==="freeze";if(tick._buyVis!==buyVis){tick._buyVis=buyVis;applyTouchLayout()}
   if(P.flashT>0)P.flashT=Math.max(0,P.flashT-dt);
   var sbFlash=viewedBot();
   var flashAmt=Math.max(P.alive?P.flashT:0,sbFlash?(sbFlash.blindT||0):0);
-  $("flashOverlay").style.opacity=clamp(flashAmt/2.2,0,1);
+  setHudStyle($("flashOverlay"),"opacity",String(Math.round(clamp(flashAmt/2.2,0,1)*50)/50));
   updatePlayer(dt);
   G.bots.forEach(function(b){updateBot(b,dt)});
   updateGrenades(dt);
   updateEffects(dt);
   if(isHost())netTickHost(dt);
   radarT-=dt;
-  if(radarT<=0){radarT=0.12;drawRadar()}
+  if(radarT<=0){radarT=CFG.qual===0?0.2:0.12;drawRadar()}
 }
 /* Convidado: o host manda no relógio/bots/bomba. Aqui só prevê o
    próprio movimento, interpola os outros e desenha o HUD. */
 function tickGuest(dt){
-  var clockEl=$("clock"),phaseEl=$("phase"),clockBox=$("roundClock");
-  if(G.mode==="freeze"){clockEl.textContent=fmtClock(G.freeze);phaseEl.textContent="Compra";clockBox.className=""}
-  else if(G.bomb&&G.bomb.planted){
-    clockEl.textContent=fmtClock(G.bomb.timer);phaseEl.textContent="Bomba plantada";clockBox.className="danger";
+  updateClockHud();
+  if(G.bomb&&G.bomb.planted){
     var sec=Math.ceil(G.bomb.timer);
     if(tickGuest._beepSec!==sec){tickGuest._beepSec=sec;if(sec<=35)sfxBeep(false)}
   }
-  else{clockEl.textContent=fmtClock(G.clock);phaseEl.textContent="Round "+G.round;clockBox.className=G.clock<15?"danger":""}
-  clockBox.id="roundClock";
   if(G.buyOpen)updateBuyTimer();
   var buyVis=G.mode==="freeze";if(tick._buyVis!==buyVis){tick._buyVis=buyVis;applyTouchLayout()}
   if(P.flashT>0)P.flashT=Math.max(0,P.flashT-dt);
   var sbFlash=viewedBot();
   var flashAmt=Math.max(P.alive?P.flashT:0,sbFlash?(sbFlash.blindT||0):0);
-  $("flashOverlay").style.opacity=clamp(flashAmt/2.2,0,1);
+  setHudStyle($("flashOverlay"),"opacity",String(Math.round(clamp(flashAmt/2.2,0,1)*50)/50));
   updatePlayer(dt);
   G.bots.forEach(function(b){updateBot(b,dt)});
   updateGrenades(dt);
@@ -6340,7 +6760,10 @@ function handleRemoteShoot(bot,msg){
   alertBotsFromShot(bot.pos.x,bot.pos.z,bot.team,w);
   bot.group.userData.gun.position.z=0.28;
   var targets=shootMeshes.slice();
-  G.bots.forEach(function(b){if(b.alive&&b.team!==bot.team)b.group.traverse(function(o){if(o.isMesh)targets.push(o)})});
+  G.bots.forEach(function(b){
+    if(b.alive&&b.team!==bot.team)
+      for(var hm=0;hm<b.hitMeshes.length;hm++)targets.push(b.hitMeshes[hm]);
+  });
   var penDepth=w.pen==="Alta"?2.6:(w.pen==="Média"?1.3:0);
   var penFactor=w.pen==="Alta"?0.7:0.5;
   var ends=[];
@@ -6684,6 +7107,7 @@ function chParts(el){
 }
 function styleCrosshair(el){
   if(!el)return;
+  el._chStyled=false;
   var c=CFG.crosshair,parts=chParts(el);
   var shadow=c.outline
     ?"0 0 0 "+c.outlineThick+"px rgba(0,0,0,"+c.outlineOpacity+")":"none";
@@ -6716,6 +7140,9 @@ function styleCrosshair(el){
 }
 function positionCrosshair(el,extra){
   if(!el)return;
+  extra=Math.round(extra*2)/2;
+  if(el._lastExtra===extra&&el._chStyled)return;
+  el._lastExtra=extra;el._chStyled=true;
   var c=CFG.crosshair,parts=chParts(el);
   var gapI=Math.max(0,c.innerOff+extra)+"px";
   var gapO=Math.max(0,c.outerOff+extra)+"px";
@@ -6929,6 +7356,15 @@ function syncSettingsUI(){
     var el=$(id);if(el)el.style.background=CFG.crosshair.color;
   });
 }
+/* Escolha manual manda: reseta os degraus do automático (GPU
+   fraca no Leve já começa um degrau abaixo) e dá um tempo pro
+   ajuste automático reavaliar a partir daí. */
+function setQualityManual(q){
+  CFG.qual=q;
+  PERF.scaleIdx=PERF.weakGpu?1:0;
+  PERF.minView=false;PERF.lowStreak=0;PERF.highStreak=0;PERF.cooldown=2;
+  applyQuality();
+}
 function init(){
   initThree();
   buildMap(CFG.map);
@@ -6968,13 +7404,13 @@ function init(){
   });
   segWire("outlineRow","outline",function(v){CFG.outline=v;applyEnemyOutline()});
   segWire("pauseOutlineRow","outline",function(v){CFG.outline=v;applyEnemyOutline()});
-  segWire("qualRow","qual",function(v){CFG.qual=parseInt(v,10);applyQuality()});
+  segWire("qualRow","qual",function(v){setQualityManual(parseInt(v,10))});
   /* mesmos ajustes dentro da pausa (Esc/P): valem na hora, nesta partida */
   segWire("pauseDiffRow","diff",function(v){
     if(isGuest()){syncSettingsUI();return}
     CFG.diff=parseInt(v,10);broadcastLobbySettings();
   });
-  segWire("pauseQualRow","qual",function(v){CFG.qual=parseInt(v,10);applyQuality()});
+  segWire("pauseQualRow","qual",function(v){setQualityManual(parseInt(v,10))});
   function sensInput(e){CFG.sens=parseFloat(e.target.value);syncSettingsUI()}
   function sensNumInput(e){
     var v=parseSens(e.target.value);
